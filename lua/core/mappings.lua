@@ -41,17 +41,13 @@ keymap.set('n', '<leader>us', '<cmd>set scrollbind<cr>', { desc = 'set scrollbin
 keymap.set('n', '<leader>ut', '<cmd>TroubleToggle<cr>', { desc = 'toggle trouble' })
 keymap.set('n', '<leader>uz', '<cmd>Twilight<cr>', { desc = 'toggle twilight' })
 
--- Tmux navigator
-keymap.set('n', '<M-H>', '<cmd>TmuxNavigateLeft<CR>', { desc = 'navigate left' })
-keymap.set('n', '<M-J>', '<cmd>TmuxNavigateDown<CR>', { desc = 'navigate down' })
-keymap.set('n', '<M-K>', '<cmd>TmuxNavigateUp<CR>', { desc = 'navigate up' })
-keymap.set('n', '<M-L>', '<cmd>TmuxNavigateRight<CR>', { desc = 'navigate right' })
-keymap.set('n', '<M-\\>', '<cmd>TmuxNavigatePrevious<CR>', { desc = 'navigate previous' })
-keymap.set('i', '<M-H>', '<cmd>TmuxNavigateLeft<CR>', { desc = 'navigate left' })
-keymap.set('i', '<M-J>', '<cmd>TmuxNavigateDown<CR>', { desc = 'navigate down' })
-keymap.set('i', '<M-K>', '<cmd>TmuxNavigateUp<CR>', { desc = 'navigate up' })
-keymap.set('i', '<M-L>', '<cmd>TmuxNavigateRight<CR>', { desc = 'navigate right' })
-keymap.set('i', '<M-\\>', '<cmd>TmuxNavigatePrevious<CR>', { desc = 'navigate previous' })
+-- Pane navigation across nvim windows and tmux/Rex panes (core/mux.lua)
+local mux = require('core.mux')
+keymap.set({ 'n', 'i' }, '<M-H>', function() mux.navigate('left') end, { desc = 'navigate left' })
+keymap.set({ 'n', 'i' }, '<M-J>', function() mux.navigate('down') end, { desc = 'navigate down' })
+keymap.set({ 'n', 'i' }, '<M-K>', function() mux.navigate('up') end, { desc = 'navigate up' })
+keymap.set({ 'n', 'i' }, '<M-L>', function() mux.navigate('right') end, { desc = 'navigate right' })
+keymap.set({ 'n', 'i' }, '<M-\\>', mux.navigate_previous, { desc = 'navigate previous' })
 
 -- Buffer management
 keymap.set('n', '<leader>bq', '<cmd>bd<CR>', { desc = 'close buffer' })
@@ -110,12 +106,13 @@ keymap.set('n', ']L', '<cmd>llast<cr>', { desc = 'last location list item' })
 keymap.set('n', '<leader>sm', '<cmd>MaximizerToggle<CR>', { desc = 'maximize tab' })
 
 -- Terminal
-keymap.set('n', '<leader>r\\', '<cmd>!tmux splitw -l 30\\% -c %:h<CR>', { silent = true, desc = 'term horizontal' })
-keymap.set('n', '<leader>r|', '<cmd>!tmux splitw -h -l 30\\% -c %:h<CR>', { silent = true, desc = 'term vertical' })
-keymap.set('n', '<leader>rw', '<cmd>!tmux splitw -l 20\\%<CR>', { silent = true, desc = 'tmux working path' })
-keymap.set('n', '<leader>rW', '<cmd>!tmux splitw -l 50\\%<CR>', { silent = true, desc = 'tmux working path' })
-keymap.set('n', '<leader>rb', '<cmd>!tmux splitw -l 20\\% -c %:h<CR>', { silent = true, desc = 'tmux buf path' })
-keymap.set('n', '<leader>rB', '<cmd>!tmux splitw -l 50\\% -c %:h<CR>', { silent = true, desc = 'tmux buf path' })
+local function buf_dir() return vim.fn.expand('%:p:h') end
+keymap.set('n', '<leader>r\\', function() mux.split(30, buf_dir()) end, { silent = true, desc = 'term horizontal' })
+keymap.set('n', '<leader>r|', function() mux.split(30, buf_dir(), true) end, { silent = true, desc = 'term vertical' })
+keymap.set('n', '<leader>rw', function() mux.split(20) end, { silent = true, desc = 'term working path' })
+keymap.set('n', '<leader>rW', function() mux.split(50) end, { silent = true, desc = 'term working path' })
+keymap.set('n', '<leader>rb', function() mux.split(20, buf_dir()) end, { silent = true, desc = 'term buf path' })
+keymap.set('n', '<leader>rB', function() mux.split(50, buf_dir()) end, { silent = true, desc = 'term buf path' })
 
 -- -- Diff keymaps
 -- keymap.set("n", "<leader>cc", "<cmd>diffput<CR>", { desc = "put diff" })

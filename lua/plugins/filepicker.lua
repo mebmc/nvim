@@ -92,10 +92,10 @@ return {
       ['g.'] = 'actions.toggle_hidden',
       ['g\\'] = 'actions.toggle_trash',
       ['<Space>\\'] = function()
-        vim.cmd('!tmux splitw -l 20\\% -c ' .. require('oil').get_current_dir())
+        require('core.mux').split(20, require('oil').get_current_dir())
       end,
       ['<Space>|'] = function()
-        vim.cmd('!tmux splitw -h -l 40\\% -c ' .. require('oil').get_current_dir())
+        require('core.mux').split(40, require('oil').get_current_dir(), true)
       end,
       ['<Space><C-\\>'] = function()
         vim.cmd('ToggleTerm direction=float --dir ' .. require('oil').get_current_dir())
