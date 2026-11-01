@@ -12,6 +12,7 @@ end
 vim.filetype.add {
   extension = {
     tf = 'terraform',
+    tofu = 'opentofu',
     yml = yaml_ft,
     yaml = yaml_ft,
     kdl = 'kdl',

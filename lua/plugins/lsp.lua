@@ -147,6 +147,20 @@ return {
         },
       })
 
+      vim.lsp.config('tofu_ls', {
+        capabilities = capabilities,
+        init_options = {
+          terraform = {
+            path = vim.fs.normalize(vim.env.HOME .. '/.scripts/wot'),
+          },
+        },
+        settings = {
+          terraform = {
+            formatting = { provider = 'terraform_fmt' },
+          },
+        },
+      })
+
       -- for _, server in ipairs(servers) do
       --   vim.lsp.config(server, {
       --     capabilities = capabilities,
