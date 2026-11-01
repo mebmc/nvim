@@ -1,0 +1,5 @@
+.git
+.jj
+.claude
+nvim.log
+spell/*.spl
