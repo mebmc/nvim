@@ -65,7 +65,7 @@ ARG NEOVIM_VERSION
 RUN --mount=type=cache,id=mise-cache,uid=999,gid=999,sharing=locked,target=/mise/cache \
     --mount=type=cache,id=mise-downloads,uid=999,gid=999,sharing=locked,target=/mise/downloads \
     echo "Installing neovim ${NEOVIM_VERSION}" \
-    && mise use --global aqua:neovim/neovim@${NEOVIM_VERSION}
+    && mise use --global neovim@${NEOVIM_VERSION}
 
 ARG TREE_SITTER_VERSION
 RUN --mount=type=cache,id=mise-cache,uid=999,gid=999,sharing=locked,target=/mise/cache \
