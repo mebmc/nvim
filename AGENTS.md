@@ -6,10 +6,11 @@ This repository is a personal Neovim configuration based on `nvim-starter-kit`.
 `init.lua` bootstraps `lazy.nvim`, sets the leader key, loads plugin specs from
 `lua/plugins/`, and then loads core modules from `lua/core/`.
 
-- `lua/core/`: editor behavior such as options, mappings, autocmds, LSP helpers,
-  and final polish.
+- `lua/core/`: editor behavior such as options, mappings, autocmds, and final
+  polish.
 - `lua/plugins/`: one Lua file per plugin area, such as completion, formatting,
-  LSP, colorscheme, and file picker configuration.
+  LSP, colorscheme, and file picker configuration. LSP servers are configured
+  and enabled only in `lua/plugins/lsp.lua`.
 - `lazy-lock.json`: locked plugin versions; update intentionally after plugin
   changes.
 - `spell/`: custom spelling additions.
@@ -52,8 +53,10 @@ than embedding them in unrelated plugin files.
 
 ## Testing Guidelines
 
-No automated test framework is configured. For changes, perform a smoke test by
-opening Neovim, checking startup errors, and exercising the affected feature.
+No automated test framework is configured. For changes, run
+`scripts/smoke.sh [file]`: it starts Neovim headless (sandbox-safe), opens the
+file, and reports startup errors and attached LSP clients. Then exercise the
+affected feature.
 For plugin changes, run `:Lazy check` and confirm `lazy-lock.json` changes are
 expected. For LSP or formatter updates, open a representative filetype and verify
 the server or formatter attaches correctly.
@@ -64,7 +67,7 @@ Use `jj` for source control. Inspect work with:
 
 ```sh
 jj status
-jj diff
+jj diff --git --color=never
 jj log --limit 12
 ```
 
