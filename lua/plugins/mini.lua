@@ -59,7 +59,7 @@ return {
     -- require('mini.animate').setup({})
     -- require('mini.base16').setup({})
     require('mini.colors').setup({})
-    require('mini.cursorword').setup({})
+    -- require('mini.cursorword').setup({}) -- snacks.words already highlights the word under the cursor
     require('mini.hipatterns').setup({})
     -- require('mini.hues').setup({
     --     background = '#ff0000',

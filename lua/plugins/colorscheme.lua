@@ -6,16 +6,34 @@ return {
     background = {
       dark = 'wave',
     },
+    -- Darken inactive splits so the focused one stands out
+    dimInactive = true,
+    commentStyle = { italic = true },
+    keywordStyle = { bold = true, italic = false },
     colors = {
+      -- Theme roles (applied on top of the palette below)
+      theme = {
+        all = {
+          ui = {
+            bg_gutter = 'none', -- line numbers blend into the editor
+            bg_visual = '#2D4F67', -- selection: clearly visible (1.9:1 vs bg)
+            bg_search = '#5C4A1E', -- search: amber, distinct from selection
+          },
+          syn = {
+            parameter = '#D5A4A6', -- warm, so params stand apart from violet keywords
+            punct = '#8A8F98', -- quiet grey brackets and commas
+          },
+        },
+      },
       palette = {
-        -- Background colors
-        sumiInk0 = '#161616',
-        sumiInk1 = '#181818',
-        sumiInk2 = '#1a1a1a',
-        sumiInk3 = '#1F1F1F',
-        sumiInk4 = '#2A2A2A',
-        sumiInk5 = '#363636',
-        sumiInk6 = '#545454',
+        -- Background colors (darkest to lightest)
+        sumiInk0 = '#0A0A0A',
+        sumiInk1 = '#0E0E0E', -- inactive splits (dimInactive)
+        sumiInk2 = '#111111',
+        sumiInk3 = '#141414', -- editor background
+        sumiInk4 = '#202020', -- floats, colorcolumn
+        sumiInk5 = '#2A2A2A', -- cursor line, split borders
+        sumiInk6 = '#4E4E4E', -- float borders, non-text
 
         -- Popup and Floats
         waveBlue1 = '#322C47',
@@ -38,8 +56,8 @@ return {
 
         -- Foreground and Comments
         oldWhite = '#C8C093',
-        fujiWhite = '#F9E7C0',
-        fujiGray = '#727169',
+        fujiWhite = '#E6DCC0', -- softer than #F9E7C0 to reduce glare (12:1)
+        fujiGray = '#8E8D84', -- comments: 4.9:1, up from 3.4:1
         oniViolet = '#BFA3E6',
         oniViolet2 = '#BCACDB',
         crystalBlue = '#8CABFF',
@@ -60,29 +78,49 @@ return {
         katanaGray = '#717C7C',
       },
     },
+    -- Highlight overrides live here so they survive :colorscheme reloads
+    overrides = function(colors)
+      local p = colors.palette
+      return {
+        -- Quiet hints instead of error red
+        LspInlayHint = { fg = '#6E7280', bg = 'NONE', italic = true },
+        CopilotGhostText = { fg = '#4B8A5A', italic = true },
+        -- Find your place: bright current line number, quiet others
+        LineNr = { fg = '#5E5E5E' },
+        CursorLineNr = { fg = p.carpYellow, bold = true },
+        -- Diffs tint the background only, so syntax colours stay readable
+        DiffAdd = { bg = '#25331F' },
+        DiffDelete = { fg = '#7A3438', bg = '#3A1F22' },
+        DiffChange = { bg = '#262636' },
+        DiffText = { bg = '#3B3B5A', bold = true },
+        -- Spelling: wavy underline, text untouched
+        SpellBad = { undercurl = true, sp = p.peachRed },
+        SpellCap = { undercurl = true, sp = p.roninYellow },
+        -- Floats one step lighter than the editor, with a subtle border
+        NormalFloat = { fg = p.fujiWhite, bg = p.sumiInk4 },
+        FloatBorder = { fg = p.sumiInk6, bg = p.sumiInk4 },
+        FloatTitle = { fg = p.crystalBlue, bg = p.sumiInk4, bold = true },
+        WinSeparator = { fg = p.sumiInk5 },
+        -- Current search match stands out from the other matches
+        CurSearch = { fg = p.sumiInk3, bg = p.roninYellow, bold = true },
+        IncSearch = { fg = p.sumiInk3, bg = p.roninYellow, bold = true },
+        -- Diagnostic messages on a faint tint of their colour
+        DiagnosticVirtualTextError = { fg = p.peachRed, bg = '#372020' },
+        DiagnosticVirtualTextWarn = { fg = p.roninYellow, bg = '#3A2E22' },
+        DiagnosticVirtualTextInfo = { fg = p.dragonBlue, bg = '#2B3134' },
+        DiagnosticVirtualTextHint = { fg = p.waveAqua1, bg = '#2A2E35' },
+        -- Markdown: one bold colour per heading level
+        ['@markup.heading.1.markdown'] = { fg = p.surimiOrange, bold = true },
+        ['@markup.heading.2.markdown'] = { fg = p.carpYellow, bold = true },
+        ['@markup.heading.3.markdown'] = { fg = p.springGreen, bold = true },
+        ['@markup.heading.4.markdown'] = { fg = p.springBlue, bold = true },
+        ['@markup.heading.5.markdown'] = { fg = p.oniViolet, bold = true },
+        ['@markup.heading.6.markdown'] = { fg = p.sakuraPink, bold = true },
+      }
+    end,
   },
   config = function(_, opts)
     require('kanagawa').setup(opts)
     vim.cmd('colorscheme kanagawa')
-
-    -- Custom diff colors
-    vim.cmd([[
-      autocmd VimEnter * hi DiffAdd guifg=#00FF00 guibg=#005500
-      autocmd VimEnter * hi DiffDelete guifg=#FF0000 guibg=#550000
-      autocmd VimEnter * hi DiffChange guifg=#CCCCCC guibg=#555555
-      autocmd VimEnter * hi DiffText guifg=#00FF00 guibg=#005500
-    ]])
-
-    -- Custom border colors
-    vim.cmd([[
-      autocmd ColorScheme * hi NormalFloat guifg=#F9E7C0 guibg=#1F1F1F
-      autocmd ColorScheme * hi FloatBorder guifg=#F9E7C0 guibg=#1F1F1F
-    ]])
-
-    -- Custom spell check colors
-    vim.cmd([[
-      autocmd ColorScheme * hi SpellBad gui=undercurl guifg=#FF0000 guibg=#550000
-      autocmd ColorScheme * hi SpellBad cterm=underline ctermfg=#FF0000 ctermbg=#550000
-    ]])
   end,
 }

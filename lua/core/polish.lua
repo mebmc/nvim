@@ -40,16 +40,6 @@ end, {
 -- Neovide settings
 vim.g.neovide_transparency = 0.9
 
--- Set the color for LSP Inlay Hints (Ghost Text)
-vim.api.nvim_set_hl(0, 'LspInlayHint', {
-  fg = '#fC6370',
-  bg = 'NONE',
-})
-vim.api.nvim_set_hl(0, 'CopilotGhostText', {
-  fg = '#4B8A5A',
-  italic = true,
-})
-
 -- Update colours
 local function set_indent_scope_hl()
   vim.api.nvim_set_hl(0, 'MiniIndentscopeSymbol', {
