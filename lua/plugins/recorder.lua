@@ -7,10 +7,10 @@ return {
     dynamicSlots = 'static',
 
     mapping = {
-      startStopRecording = 'Q',
+      startStopRecording = 'S',
       playMacro = ';',
       switchSlot = '<leader>:',
-      editMacro = '<leader>Q',
+      editMacro = 'M',
       -- deleteAllMacros = ';d',
       -- yankMacro = ';y',
       -- ⚠️ this should be a string you don't use in insert mode during a macro
