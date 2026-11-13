@@ -49,7 +49,8 @@ return {
     -- Oil will automatically delete hidden buffers after this delay
     -- You can set the delay to false to disable cleanup entirely
     -- Note that the cleanup process only starts when none of the oil buffers are currently displayed
-    cleanup_delay_ms = 2000,
+    -- Keep hidden oil buffers so <BS> can return to them (they stay unlisted)
+    cleanup_delay_ms = false,
     -- Set to true to autosave buffers that are updated with LSP willRenameFiles
     -- Set to "unmodified" to only save unmodified buffers
     lsp_file_methods = {
@@ -75,7 +76,21 @@ return {
     keymaps = {
       ['g?'] = 'actions.show_help',
       ['<ESC>'] = 'actions.close',
-      ['<CR>'] = 'actions.select',
+      -- Open the entry and record the jump on the tag stack, so <BS> comes back here
+      ['<CR>'] = {
+        desc = 'Open the entry under the cursor',
+        mode = 'n',
+        callback = function()
+          local win = vim.api.nvim_get_current_win()
+          local from = { vim.api.nvim_get_current_buf(), vim.fn.line('.'), vim.fn.col('.'), 0 }
+          local entry = require('oil').get_cursor_entry()
+          require('oil').select({}, function(err)
+            if not err and entry and vim.api.nvim_win_is_valid(win) then
+              vim.fn.settagstack(win, { items = { { tagname = entry.name, from = from } } }, 't')
+            end
+          end)
+        end,
+      },
       ['<C-q>'] = 'actions.send_to_qflist',
       ['<C-s>'] = 'actions.select_vsplit',
       ['<C-h>'] = 'actions.select_split',

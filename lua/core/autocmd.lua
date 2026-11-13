@@ -27,15 +27,8 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
--- Markdown: <CR> follows links and file names, <BS> goes back.
--- Jumps are recorded on the tag stack, so <BS> is :pop (and <C-t> works too).
-
--- <BS> pops the tag stack when there is somewhere to go back to, else acts as normal
-local function set_back_map(buf)
-  vim.keymap.set('n', '<BS>', function()
-    return vim.fn.gettagstack().curidx > 1 and '<Cmd>pop<CR>' or '<BS>'
-  end, { buffer = buf, expr = true, desc = 'back to previous link' })
-end
+-- Markdown: <CR> follows links and file names. Jumps are recorded on the tag
+-- stack, so the global <BS> mapping (core/mappings.lua) goes back.
 
 -- Open a file, or a directory in oil. Opening directories with :edit lets other
 -- directory hijackers (snacks explorer) grab a reused directory buffer.
@@ -48,7 +41,7 @@ local function open_path(path)
   end
 end
 
--- Open file at lnum/col (1-based), record the jump, and give the target buffer <BS>
+-- Open file at lnum/col (1-based) and record the jump on the tag stack
 local function link_jump(file, lnum, col)
   local win = vim.api.nvim_get_current_win()
   local from = { vim.api.nvim_get_current_buf(), vim.fn.line('.'), vim.fn.col('.'), 0 }
@@ -60,7 +53,6 @@ local function link_jump(file, lnum, col)
   if lnum then
     pcall(vim.api.nvim_win_set_cursor, win, { lnum, math.max((col or 1) - 1, 0) })
   end
-  set_back_map(0)
 end
 
 -- File name under the cursor: the whole `inline code` span if inside one, else <cfile>
@@ -85,7 +77,18 @@ local function exists(path)
   return vim.fn.filereadable(path) == 1 or vim.fn.isdirectory(path) == 1
 end
 
--- Resolve a file or directory name against the buffer's directory, the cwd, then the repo root
+-- Tool names that open their config file when no file has that name
+local file_aliases = {
+  just = { 'justfile', 'Justfile', '.justfile' },
+  make = { 'Makefile', 'makefile', 'GNUmakefile' },
+  docker = { 'Dockerfile' },
+  mise = { 'mise.toml', '.mise.toml' },
+  npm = { 'package.json' },
+  cargo = { 'Cargo.toml' },
+}
+
+-- Resolve a file or directory name against the buffer's directory, the cwd, then
+-- the repo root; then try file_aliases for the name in the same places
 local function resolve_file(name)
   if name == '' then
     return nil
@@ -95,17 +98,45 @@ local function resolve_file(name)
     return exists(name) and name or nil
   end
   local dirs = { vim.fn.expand('%:p:h'), vim.fn.getcwd(), vim.fs.root(0, '.git') }
-  for _, dir in ipairs(dirs) do
-    if dir then
-      local path = vim.fs.normalize(dir .. '/' .. name)
-      if exists(path) then
-        return path
+  local candidates = { name }
+  vim.list_extend(candidates, file_aliases[name] or {})
+  for _, candidate in ipairs(candidates) do
+    for _, dir in ipairs(dirs) do
+      if dir then
+        local path = vim.fs.normalize(dir .. '/' .. candidate)
+        if exists(path) then
+          return path
+        end
       end
     end
   end
 end
 
+-- Web URL under the cursor: a [text](url) link anywhere on it, or a bare URL
+local function url_under_cursor()
+  local line = vim.api.nvim_get_current_line()
+  local cur = vim.fn.col('.')
+  local patterns = { '%[[^%]]*%]%((https?://[^%s%)]+)[^%)]*%)', '(https?://[^%s%)>%]`\'"]+)' }
+  for _, pattern in ipairs(patterns) do
+    local start = 1
+    while true do
+      local s, e, url = line:find(pattern, start)
+      if not s then
+        break
+      end
+      if cur >= s and cur <= e then
+        return (url:gsub('[.,;:!?]+$', ''))
+      end
+      start = e + 1
+    end
+  end
+end
+
 local function follow_link()
+  local url = url_under_cursor()
+  if url then
+    return vim.ui.open(url)
+  end
   local file = resolve_file(file_under_cursor())
   if file then
     return link_jump(file)
@@ -125,15 +156,6 @@ vim.api.nvim_create_autocmd('FileType', {
   pattern = 'markdown',
   callback = function(args)
     vim.keymap.set('n', '<CR>', follow_link, { buffer = args.buf, desc = 'follow link or file name' })
-    set_back_map(args.buf)
-  end,
-})
-
--- Directories open in oil; give every oil buffer <BS> so you can get back from it
-vim.api.nvim_create_autocmd('FileType', {
-  pattern = 'oil',
-  callback = function(args)
-    set_back_map(args.buf)
   end,
 })
 

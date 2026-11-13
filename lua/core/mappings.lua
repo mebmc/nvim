@@ -22,6 +22,21 @@ keymap.set('n', '<C-d>', '<cmd>qa!<CR>', { desc = 'force quit' })
 keymap.set('n', 'gx', '<cmd>!open <c-r><c-a><CR>', { desc = 'open URL under cursor' })
 keymap.set('n', 'gb', '<cmd>bprev<CR>', { desc = 'previous buffer' })
 keymap.set('n', 'gB', '<cmd>bnext<CR>', { desc = 'next buffer' })
+-- Go back after following a link or jumping to a definition (pops the tag stack,
+-- like <C-t>), skipping entries whose buffer has since been closed. With nothing
+-- to go back to, <BS> moves left as usual.
+keymap.set('n', '<BS>', function()
+  local stack = vim.fn.gettagstack()
+  local idx = stack.curidx - 1
+  while idx >= 1 and vim.fn.bufexists(stack.items[idx].from[1]) == 0 do
+    idx = idx - 1
+  end
+  if idx < 1 then
+    return vim.cmd.normal({ vim.v.count1 .. '\8', bang = true })
+  end
+  vim.fn.settagstack(0, { curidx = idx + 1 }, 'a')
+  vim.cmd('pop')
+end, { desc = 'go back' })
 -- keymap.set("n", "gq", "<cmd>bd<CR>", { desc = "close buffer" })
 keymap.set('n', 't', '"tp', { desc = 'paste t register' })
 keymap.set('n', 'T', '"tyy', { desc = 'copy t register' })
