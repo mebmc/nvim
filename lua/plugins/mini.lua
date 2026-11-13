@@ -48,7 +48,7 @@ return {
         n_steps_ahead = 0,
       },
       mappings = {
-        start_jumping = '<CR>',
+        start_jumping = 's',
       },
     })
     require('mini.misc').setup({})

@@ -17,6 +17,8 @@ keymap.set('n', '<leader>qb', '<cmd>bd<CR>', { desc = 'quit buffer' })
 keymap.set('n', '<leader>qq', '<cmd>qa<CR>', { desc = 'quit' })
 keymap.set('n', '<leader>qr', '<cmd>checktime<CR>', { desc = 'check/reload changed file' })
 keymap.set('n', '<leader>qs', '<cmd>close<CR>', { desc = 'close split' })
+keymap.set('n', 'q', '<cmd>confirm q<CR>', { desc = 'quit window' })
+keymap.set('n', 'Q', '<cmd>qa!<CR>', { desc = 'force quit' })
 keymap.set('n', '<C-c>', '<cmd>:confirm qa<CR>', { desc = 'quit' })
 keymap.set('n', '<C-d>', '<cmd>qa!<CR>', { desc = 'force quit' })
 keymap.set('n', 'gx', '<cmd>!open <c-r><c-a><CR>', { desc = 'open URL under cursor' })
@@ -61,10 +63,18 @@ keymap.set('n', '<leader>uz', '<cmd>Twilight<cr>', { desc = 'toggle twilight' })
 
 -- Pane navigation across nvim windows and tmux/Rex panes (core/mux.lua)
 local mux = require('core.mux')
-keymap.set({ 'n', 'i' }, '<M-H>', function() mux.navigate('left') end, { desc = 'navigate left' })
-keymap.set({ 'n', 'i' }, '<M-J>', function() mux.navigate('down') end, { desc = 'navigate down' })
-keymap.set({ 'n', 'i' }, '<M-K>', function() mux.navigate('up') end, { desc = 'navigate up' })
-keymap.set({ 'n', 'i' }, '<M-L>', function() mux.navigate('right') end, { desc = 'navigate right' })
+keymap.set({ 'n', 'i' }, '<M-H>', function()
+  mux.navigate('left')
+end, { desc = 'navigate left' })
+keymap.set({ 'n', 'i' }, '<M-J>', function()
+  mux.navigate('down')
+end, { desc = 'navigate down' })
+keymap.set({ 'n', 'i' }, '<M-K>', function()
+  mux.navigate('up')
+end, { desc = 'navigate up' })
+keymap.set({ 'n', 'i' }, '<M-L>', function()
+  mux.navigate('right')
+end, { desc = 'navigate right' })
 keymap.set({ 'n', 'i' }, '<M-\\>', mux.navigate_previous, { desc = 'navigate previous' })
 
 -- Buffer management
@@ -124,13 +134,27 @@ keymap.set('n', ']L', '<cmd>llast<cr>', { desc = 'last location list item' })
 keymap.set('n', '<leader>sm', '<cmd>MaximizerToggle<CR>', { desc = 'maximize tab' })
 
 -- Terminal
-local function buf_dir() return vim.fn.expand('%:p:h') end
-keymap.set('n', '<leader>r\\', function() mux.split(30, buf_dir()) end, { silent = true, desc = 'term horizontal' })
-keymap.set('n', '<leader>r|', function() mux.split(30, buf_dir(), true) end, { silent = true, desc = 'term vertical' })
-keymap.set('n', '<leader>rw', function() mux.split(20) end, { silent = true, desc = 'term working path' })
-keymap.set('n', '<leader>rW', function() mux.split(50) end, { silent = true, desc = 'term working path' })
-keymap.set('n', '<leader>rb', function() mux.split(20, buf_dir()) end, { silent = true, desc = 'term buf path' })
-keymap.set('n', '<leader>rB', function() mux.split(50, buf_dir()) end, { silent = true, desc = 'term buf path' })
+local function buf_dir()
+  return vim.fn.expand('%:p:h')
+end
+keymap.set('n', '<leader>r\\', function()
+  mux.split(30, buf_dir())
+end, { silent = true, desc = 'term horizontal' })
+keymap.set('n', '<leader>r|', function()
+  mux.split(30, buf_dir(), true)
+end, { silent = true, desc = 'term vertical' })
+keymap.set('n', '<leader>rw', function()
+  mux.split(20)
+end, { silent = true, desc = 'term working path' })
+keymap.set('n', '<leader>rW', function()
+  mux.split(50)
+end, { silent = true, desc = 'term working path' })
+keymap.set('n', '<leader>rb', function()
+  mux.split(20, buf_dir())
+end, { silent = true, desc = 'term buf path' })
+keymap.set('n', '<leader>rB', function()
+  mux.split(50, buf_dir())
+end, { silent = true, desc = 'term buf path' })
 
 -- -- Diff keymaps
 -- keymap.set("n", "<leader>cc", "<cmd>diffput<CR>", { desc = "put diff" })
@@ -212,12 +236,7 @@ keymap.set('v', '<leader>vs', ':sort<CR>', { desc = 'sort' })
 keymap.set('n', 'gl', "<cmd>lua vim.diagnostic.open_float({ scope = 'line' })<CR>", { desc = 'line diagnostics' })
 
 keymap.set({ 'n', 'v' }, '<leader>v', '', { desc = 'lsp' })
-keymap.set(
-  'n',
-  '<leader>v<enter>',
-  '<cmd>lua vim.lsp.buf.document_symbol()<CR>',
-  { desc = 'outline / document symbols' }
-)
+keymap.set('n', '<leader>v<enter>', '<cmd>lua vim.lsp.buf.document_symbol()<CR>', { desc = 'outline / document symbols' })
 keymap.set('n', '<leader>vh', '<cmd>lua vim.lsp.buf.references()<CR>', { desc = 'lsp references' })
 keymap.set({ 'n', 'v' }, '<leader>va', '<cmd>lua vim.lsp.buf.code_action()<CR>', { desc = 'code action' })
 keymap.set('n', '<leader>vr', '<cmd>lua vim.lsp.buf.rename()<CR>', { desc = 'rename' })
@@ -228,25 +247,10 @@ keymap.set('n', '<leader>vD', '<cmd>lua vim.lsp.buf.definition()<CR>', { desc = 
 keymap.set('n', '<leader>vt', '<cmd>lua vim.lsp.buf.type_definition()<CR>', { desc = 'type definition' })
 keymap.set('n', '<leader>vT', '<cmd>lua vim.lsp.buf.type_definition()<CR>', { desc = 'goto type definition' })
 
-keymap.set(
-  'n',
-  '<leader>vl',
-  "<cmd>lua vim.diagnostic.open_float({ scope = 'line' })<CR>",
-  { desc = 'line diagnostics' }
-)
+keymap.set('n', '<leader>vl', "<cmd>lua vim.diagnostic.open_float({ scope = 'line' })<CR>", { desc = 'line diagnostics' })
 keymap.set('n', '<leader>vb', '<cmd>lua vim.diagnostic.setloclist({ open = true })<CR>', { desc = 'buf diagnostics' })
-keymap.set(
-  'n',
-  '<leader>vw',
-  '<cmd>lua vim.diagnostic.setqflist({ open = true })<CR>',
-  { desc = 'workspace diagnostics' }
-)
-keymap.set(
-  'n',
-  '<leader>vC',
-  "<cmd>lua vim.diagnostic.open_float({ scope = 'cursor' })<CR>",
-  { desc = 'cursor diagnostics' }
-)
+keymap.set('n', '<leader>vw', '<cmd>lua vim.diagnostic.setqflist({ open = true })<CR>', { desc = 'workspace diagnostics' })
+keymap.set('n', '<leader>vC', "<cmd>lua vim.diagnostic.open_float({ scope = 'cursor' })<CR>", { desc = 'cursor diagnostics' })
 
 keymap.set('n', '<leader>vk', '<cmd>lua vim.lsp.buf.hover()<CR>', { desc = 'hover doc' })
 keymap.set('n', '<leader>vK', '<cmd>lua vim.lsp.buf.hover()<CR>', { desc = 'hover doc' })
@@ -254,12 +258,7 @@ keymap.set('n', '<leader>vK', '<cmd>lua vim.lsp.buf.hover()<CR>', { desc = 'hove
 keymap.set('n', '<leader>vi', '<cmd>lua vim.lsp.buf.incoming_calls()<CR>', { desc = 'incoming calls' })
 keymap.set('n', '<leader>vo', '<cmd>lua vim.lsp.buf.outgoing_calls()<CR>', { desc = 'outgoing calls' })
 
-keymap.set(
-  'n',
-  '[e',
-  '<cmd>lua vim.diagnostic.jump({ count = -1, float = true })<CR>',
-  { desc = 'previous diagnostic' }
-)
+keymap.set('n', '[e', '<cmd>lua vim.diagnostic.jump({ count = -1, float = true })<CR>', { desc = 'previous diagnostic' })
 keymap.set('n', ']e', '<cmd>lua vim.diagnostic.jump({ count = 1, float = true })<CR>', { desc = 'next diagnostic' })
 
 keymap.set('n', '<leader>fj', function()
