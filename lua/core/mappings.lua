@@ -49,6 +49,9 @@ keymap.set('n', '<leader>u4', '<cmd>set autoindent expandtab tabstop=4 shiftwidt
 keymap.set('n', '<leader>u8', '<cmd>set autoindent expandtab tabstop=8 shiftwidth=8<cr>', { desc = 'tab size 8' })
 keymap.set('n', '<leader>uS', '<cmd>set noscrollbind<cr>', { desc = 'stop scrollbind' })
 keymap.set('n', '<leader>uT', '<cmd>TransparentToggle<cr>', { desc = 'toggle transparent' })
+keymap.set('n', '<leader>ub', function()
+  vim.o.showtabline = vim.o.showtabline == 0 and 2 or 0
+end, { desc = 'toggle buffer list' })
 keymap.set('n', '<leader>uZ', '<cmd>ZenMode<cr>', { desc = 'toggle zenmode' })
 keymap.set('n', '<leader>uc', '<cmd>CloakToggle<cr>', { desc = 'toggle cloak' })
 keymap.set('n', '<leader>um', '<cmd>RenderMarkdown toggle<cr>', { desc = 'toggle render markdown' })

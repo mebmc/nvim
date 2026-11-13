@@ -93,6 +93,8 @@ return {
     -- require('mini.starter').setup({})
     require('mini.statusline').setup({})
     require('mini.tabline').setup({})
+    -- mini.tabline forces showtabline=2; start hidden, toggle with <leader>ub
+    vim.o.showtabline = 0
     -- require('mini.trailspace').setup({
     --   only_in_normal_buffers = true,
     -- })
