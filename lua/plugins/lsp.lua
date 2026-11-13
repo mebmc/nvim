@@ -30,6 +30,7 @@ return {
         'fish_lsp',
         'jsonls',
         'lua_ls',
+        'marksman',
         'pyright',
         'ruff',
         'terraformls',
@@ -92,6 +93,11 @@ return {
             workspace = { checkThirdParty = false },
           },
         },
+      })
+
+      vim.lsp.config('marksman', {
+        capabilities = capabilities,
+        root_markers = { '.marksman.toml', '.jj', '.git' },
       })
 
       vim.lsp.config('pyright', {
