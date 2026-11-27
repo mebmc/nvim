@@ -69,7 +69,8 @@ return {
   lazy = false,
 
   config = function()
-    require('mini.ai').setup({})
+    -- an/in are Neovim's node selection (Treesitter, else LSP), not mini.ai's next
+    require('mini.ai').setup({ mappings = { around_next = '', inside_next = '' } })
     require('mini.align').setup({})
     require('mini.move').setup({
       mappings = {

@@ -1,6 +1,7 @@
 -- nvim-treesitter's main branch only installs parsers and queries. Neovim
 -- does the rest: this file starts highlighting, indent and folds per buffer,
--- installs missing parsers, and maps the textobject and selection keys.
+-- installs missing parsers, and maps the textobject keys. Neovim's own an/in
+-- grow and shrink a selection by node.
 -- Parser installs need the tree-sitter CLI (pinned in dotfiles' mise config)
 -- and a C compiler.
 
@@ -171,17 +172,6 @@ local function textobject_keys()
   end, { desc = 'swap with previous parameter' })
 end
 
--- Incremental selection with Neovim's built-in node selection (v_an / v_in)
-local function selection_keys()
-  local function select(target)
-    return function()
-      pcall(vim.treesitter.select, target, vim.v.count1)
-    end
-  end
-  vim.keymap.set({ 'n', 'x' }, '<c-space>', select('parent'), { desc = 'select/grow treesitter node' })
-  vim.keymap.set('x', '<M-space>', select('child'), { desc = 'shrink treesitter selection' })
-end
-
 return {
   'nvim-treesitter/nvim-treesitter',
   -- The main branch doesn't support lazy-loading: its queries must be on the
@@ -206,7 +196,6 @@ return {
       move = { set_jumps = true },
     })
     textobject_keys()
-    selection_keys()
 
     vim.treesitter.language.register('terraform', { 'opentofu', 'opentofu-vars' })
     vim.api.nvim_create_autocmd('FileType', {
