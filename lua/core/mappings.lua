@@ -5,8 +5,6 @@ local keymap = vim.keymap
 
 -- General keymaps
 keymap.set('i', 'jk', '<ESC>', { desc = 'exit insert mode' })
-keymap.set('n', '<leader>w', '', { desc = 'write' })
-keymap.set('n', '<leader>W', '', { desc = 'write' })
 keymap.set('n', '<leader>ww', '<cmd>w<CR>', { desc = 'save' })
 keymap.set('n', '<leader>Ww', '<cmd>w<CR>', { desc = 'save' })
 keymap.set('n', '<leader>wq', '<cmd>wqa<CR>', { desc = 'save and quit' })
@@ -241,7 +239,6 @@ keymap.set('v', '<leader>vs', ':sort<CR>', { desc = 'sort' })
 
 keymap.set('n', 'gl', "<cmd>lua vim.diagnostic.open_float({ scope = 'line' })<CR>", { desc = 'line diagnostics' })
 
-keymap.set({ 'n', 'v' }, '<leader>v', '', { desc = 'lsp' })
 keymap.set('n', '<leader>v<enter>', '<cmd>lua vim.lsp.buf.document_symbol()<CR>', { desc = 'outline / document symbols' })
 keymap.set('n', '<leader>vh', '<cmd>lua vim.lsp.buf.references()<CR>', { desc = 'lsp references' })
 keymap.set({ 'n', 'v' }, '<leader>va', '<cmd>lua vim.lsp.buf.code_action()<CR>', { desc = 'code action' })

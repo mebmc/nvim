@@ -6,22 +6,20 @@ return {
   -- stylua: ignore
   ---@diagnostic disable: undefined-global
   keys = {
-    { '<leader>f', desc = 'find', mode = { 'n', 'v' }, '' },
     -- Top Pickers & Explorer
     {'<leader>fF', function() Snacks.picker.smart() end, desc = 'Smart Find Files',},
     {'<leader><space>', function() Snacks.picker.buffers() end, desc = 'Buffers',},
     {'<leader>f/', function() Snacks.picker.grep() end, desc = 'Grep',},
-    {'<leader>:', function() Snacks.picker.command_history() end, desc = 'Command History',},
     {'<leader>fn', function() Snacks.picker.notifications() end, desc = 'Notification History',},
     {'<leader>fe', function() Snacks.explorer() end, desc = 'File Explorer',},
     -- find
     {'<leader>fb', function() Snacks.picker.buffers() end, desc = 'Buffers',},
     {'<leader>fc', function() Snacks.picker.files({ cwd = vim.fn.stdpath('config') }) end, desc = 'Find Config File',},
     {'<leader>ff', function() Snacks.picker.files() end, desc = 'Find Files',},
-    {'<leader>fg', function() Snacks.picker.git_files() end, desc = 'Find Git Files',},
     {'<leader>fp', function() Snacks.picker.projects() end, desc = 'Projects',},
     {'<leader>fr', function() Snacks.picker.recent() end, desc = 'Recent',},
     -- git
+    {'<leader>fgg', function() Snacks.picker.git_files() end, desc = 'Find Git Files',},
     {'<leader>fgb', function() Snacks.picker.git_branches() end, desc = 'Git Branches',},
     {'<leader>fgl', function() Snacks.picker.git_log() end, desc = 'Git Log',},
     {'<leader>fgL', function() Snacks.picker.git_log_line() end, desc = 'Git Log Line',},
@@ -43,7 +41,6 @@ return {
     {'<leader>fs"', function() Snacks.picker.registers() end, desc = 'Registers',},
     {'<leader>fs/', function() Snacks.picker.search_history() end, desc = 'Search History',},
     {'<leader>fsa', function() Snacks.picker.autocmds() end, desc = 'Autocmds',},
-    {'<leader>fsb', function() Snacks.picker.lines() end, desc = 'Buffer Lines',},
     {'<leader>fsc', function() Snacks.picker.command_history() end, desc = 'Command History',},
     {'<leader>fsC', function() Snacks.picker.commands() end, desc = 'Commands',},
     {'<leader>fsd', function() Snacks.picker.diagnostics() end, desc = 'Diagnostics',},
@@ -62,8 +59,6 @@ return {
     {'<leader>fsu', function() Snacks.picker.undo() end, desc = 'Undo History',},
     {'<leader>fuC', function() Snacks.picker.colorschemes() end, desc = 'Colorschemes',},
     -- LSP
-    {'gd', function() Snacks.picker.lsp_definitions() end, desc = 'Goto Definition',},
-    {'gD', function() Snacks.picker.lsp_declarations() end, desc = 'Goto Declaration',},
     {'gr', function() Snacks.picker.lsp_references() end, nowait = true, desc = 'References',},
     {'gI', function() Snacks.picker.lsp_implementations() end, desc = 'Goto Implementation',},
     {'gy', function() Snacks.picker.lsp_type_definitions() end, desc = 'Goto T[y]pe Definition',},
