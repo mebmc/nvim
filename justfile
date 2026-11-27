@@ -42,6 +42,7 @@ check:
   scripts/smoke.sh -q tests/fixtures/site.yml 0 'filetype: yaml.ansible'
   scripts/smoke.sh -q tests/fixtures/k8s/ingress.yml 0 'filetype: yaml'
   scripts/smoke.sh -q tests/fixtures/ci/tasks/build.yml 0 'filetype: yaml'
+  scripts/smoke.sh -q tests/fixtures/compose.yaml 0 'filetype: yaml.docker-compose'
   if (( SECONDS - start > 30 )); then
     echo "FAIL    check took $(( SECONDS - start ))s, over 30s (RULES.md rule 10)" >&2
     exit 1

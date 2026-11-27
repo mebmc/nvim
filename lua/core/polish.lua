@@ -36,6 +36,8 @@ vim.filetype.add {
   },
   pattern = {
     ['.*%.gitlab%-ci%.ya?ml'] = 'yaml.gitlab',
+    ['.*/docker%-compose[%w.-]*%.ya?ml'] = 'yaml.docker-compose',
+    ['.*/compose[%w.-]*%.ya?ml'] = 'yaml.docker-compose',
     ['.*%.tfstate%.backup'] = 'json',
   },
 }
