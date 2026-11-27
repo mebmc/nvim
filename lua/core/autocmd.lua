@@ -178,6 +178,19 @@ vim.cmd([[autocmd BufRead,BufNewFile *.tfstate,*.tfstate.backup set filetype=jso
 
 vim.treesitter.language.register('terraform', { 'opentofu' })
 
+-- Spelling: Neovim reads the compiled .add.spl, not the .add word list, and
+-- only zg rebuilds it. Rebuild at startup when it's missing (it's git-ignored,
+-- so a fresh clone has none) or older than the list (a pull or hand edit).
+for _, add in ipairs(vim.split(vim.o.spellfile, ',', { trimempty = true })) do
+  local add_time = vim.fn.getftime(add)
+  if add_time >= 0 and vim.fn.getftime(add .. '.spl') < add_time then
+    local ok, err = pcall(vim.cmd, 'silent mkspell! ' .. vim.fn.fnameescape(add))
+    if not ok then
+      vim.notify('mkspell failed for ' .. add .. ': ' .. err, vim.log.levels.WARN)
+    end
+  end
+end
+
 -- vim.api.nvim_create_autocmd("FileType", {
 --   callback = function(args)
 --     pcall(vim.treesitter.start, args.buf)
