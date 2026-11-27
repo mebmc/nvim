@@ -3,20 +3,20 @@ return {
   lazy = false,
   opts = {
     format_on_save = function(bufnr)
-      -- Disable with a global or buffer-local variable
-      if vim.g.autoformat or vim.b[bufnr].disable_autoformat then
+      -- :FormatDisable turns this off globally, :FormatDisable! for one buffer
+      if vim.g.autoformat and vim.b[bufnr].autoformat ~= false then
         return { timeout_ms = 1500, lsp_format = 'fallback' }
       end
     end,
 
     formatters_by_ft = {
-      bash = { 'shfmt' },
       fish = { 'fish_indent' },
-      go = { 'gofmt', 'goimports' },
+      go = { 'goimports' },
       javascript = { 'biome' },
       lua = { 'stylua' },
       python = { 'ruff_format' },
-      terraform = { 'terraform' },
+      sh = { 'shfmt' },
+      terraform = { 'terraform_fmt' },
       typescript = { 'biome' },
       yaml = { 'yamlfmt' },
     },
