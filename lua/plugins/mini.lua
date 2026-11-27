@@ -98,7 +98,15 @@ return {
     require('mini.surround').setup({})
 
     -- require('mini.basics').setup({})
-    require('mini.bracketed').setup({})
+    -- core.mappings owns [b [q [l [t [j, and [c stays diff navigation
+    require('mini.bracketed').setup({
+      buffer = { suffix = '' },
+      comment = { suffix = '' },
+      jump = { suffix = '' },
+      location = { suffix = '' },
+      quickfix = { suffix = '' },
+      treesitter = { suffix = '' },
+    })
     -- require('mini.bufremove').setup({})
     require('mini.clue').setup({})
     -- require('mini.cmdline').setup({})
@@ -117,7 +125,7 @@ return {
         n_steps_ahead = 0,
       },
       mappings = {
-        start_jumping = 's',
+        start_jumping = '\\',
       },
     })
     require('mini.misc').setup({})
