@@ -38,6 +38,10 @@ return {
         'ts_ls',
         'yamlls',
       }
+      -- Mason builds gopls with `go install`, so only ask for it where Go is
+      if vim.fn.executable('go') == 1 then
+        table.insert(servers, 'gopls')
+      end
 
       vim.lsp.config('ansiblels', {
         settings = {
