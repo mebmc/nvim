@@ -35,7 +35,7 @@ return {
             kind_icon = {
               text = function(ctx)
                 if ctx.source_name ~= 'Path' then
-                  return require('lspkind').symbol_map[ctx.kind] or '' .. ctx.icon_gap
+                  return (require('lspkind').symbol_map[ctx.kind] or '') .. ctx.icon_gap
                 end
 
                 local is_unknown_type = vim.tbl_contains({ 'link', 'socket', 'fifo', 'char', 'block', 'unknown' }, ctx.item.data.type)
