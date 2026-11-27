@@ -14,7 +14,6 @@ return {
     skip_confirm_for_simple_edits = true,
     -- Keep hidden oil buffers so <BS> can return to them (they stay unlisted)
     cleanup_delay_ms = false,
-    lsp_file_methods = { enabled = false },
     constrain_cursor = 'name',
     watch_for_changes = true,
     keymaps = {
