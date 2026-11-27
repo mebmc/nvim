@@ -58,7 +58,7 @@ opt.splitbelow = true
 -- Consider - as part of keyword
 opt.iskeyword:append('-')
 
--- Disable the mouse while in nvim
+-- Mouse in all modes
 opt.mouse = 'a'
 
 -- Conceal

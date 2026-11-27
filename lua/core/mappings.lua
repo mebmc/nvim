@@ -126,7 +126,7 @@ keymap.set('n', '<leader>Lf', '<cmd>lfirst<cr>', { desc = 'first location list i
 keymap.set('n', '<leader>Ln', '<cmd>lnext<cr>', { desc = 'next location list item' })
 keymap.set('n', '<leader>Lp', '<cmd>lprev<cr>', { desc = 'previous location list item' })
 keymap.set('n', '<leader>Ll', '<cmd>llast<cr>', { desc = 'last location list item' })
-keymap.set('n', '<leader>Lc', '<cmd>lclose<cr>', { desc = 'open location list' })
+keymap.set('n', '<leader>Lc', '<cmd>lclose<cr>', { desc = 'close location list' })
 keymap.set('n', '[L', '<cmd>lfirst<cr>', { desc = 'first location list item' })
 keymap.set('n', '[l', '<cmd>lprev<cr>', { desc = 'previous location list item' })
 keymap.set('n', ']l', '<cmd>lnext<cr>', { desc = 'next location list item' })
@@ -235,7 +235,7 @@ keymap.set('n', '<leader>ua', '<cmd>FormatDisable<CR>', { desc = 'disable auto f
 
 -- LSP
 keymap.set('n', 'gd', '<cmd>lua vim.lsp.buf.definition()<CR>', { desc = 'definition' })
-keymap.set('n', 'gD', '<cmd>lua vim.lsp.buf.declaration()<CR>', { desc = 'definition' })
+keymap.set('n', 'gD', '<cmd>lua vim.lsp.buf.declaration()<CR>', { desc = 'declaration' })
 keymap.set('n', '<leader>vf', '<cmd>lua vim.lsp.buf.format({async = true})<CR>', { desc = 'format' })
 keymap.set('v', '<leader>vf', '<cmd>lua vim.lsp.buf.format({async = true})<CR>', { desc = 'format' })
 keymap.set('v', '<leader>vs', ':sort<CR>', { desc = 'sort' })
