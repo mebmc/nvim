@@ -27,9 +27,11 @@ keymap.set('n', '<BS>', function()
   vim.cmd('pop')
 end, { desc = 'go back' })
 
--- A second yank slot (register t): gy copies into it, X replaces with it, so
--- XX swaps the line for the slot and . repeats on the next one
+-- A second yank slot (register t): gy copies into it, gp/gP paste it, X
+-- replaces with it, so XX swaps the line for the slot and . repeats
 keymap.set({ 'n', 'x' }, 'gy', '"ty', { desc = 'copy into slot' })
+keymap.set({ 'n', 'x' }, 'gp', '"tp', { desc = 'paste slot after' })
+keymap.set({ 'n', 'x' }, 'gP', '"tP', { desc = 'paste slot before' })
 keymap.set('n', 'X', '"tcr', { remap = true, desc = 'replace with slot' })
 keymap.set('n', 'XX', '"tcrr', { remap = true, desc = 'replace line with slot' })
 keymap.set('x', 'X', [["t<Cmd>lua MiniOperators.replace('visual')<CR>]], { desc = 'replace selection with slot' })
