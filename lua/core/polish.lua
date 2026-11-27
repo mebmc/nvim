@@ -51,22 +51,3 @@ end, {
 
 -- Neovide settings
 vim.g.neovide_transparency = 0.9
-
--- Update colours
-local function set_indent_scope_hl()
-  vim.api.nvim_set_hl(0, 'MiniIndentscopeSymbol', {
-    fg = '#565f89',
-    nocombine = true,
-  })
-
-  vim.api.nvim_set_hl(0, 'MiniIndentscopeSymbolOff', {
-    fg = '#363f79',
-    nocombine = true,
-  })
-end
-
-set_indent_scope_hl()
-
-vim.api.nvim_create_autocmd('ColorScheme', {
-  callback = set_indent_scope_hl,
-})
