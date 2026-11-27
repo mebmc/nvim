@@ -132,14 +132,55 @@ local function url_under_cursor()
   end
 end
 
+-- GitHub-style heading anchor: lowercase, drop punctuation, spaces to hyphens
+local function heading_slug(text)
+  return (text:lower():gsub('[^%w%s_-]', ''):gsub('%s', '-'))
+end
+
+-- Line number of the heading in path whose slug matches anchor (outside code fences)
+local function find_heading(path, anchor)
+  local ok, lines = pcall(vim.fn.readfile, path)
+  if not ok then
+    return nil
+  end
+  local want = heading_slug(vim.trim(anchor))
+  local in_fence = false
+  for lnum, line in ipairs(lines) do
+    if line:match('^%s*```') or line:match('^%s*~~~') then
+      in_fence = not in_fence
+    elseif not in_fence then
+      local text = line:match('^%s*#+%s+(.-)%s*#*%s*$')
+      if text and heading_slug(text) == want then
+        return lnum
+      end
+    end
+  end
+end
+
+-- File link with an optional #anchor; `name` may omit the .md extension
+local function resolve_link(name)
+  local base, anchor = name:match('^(.-)#(.+)$')
+  base = base or name
+  local file
+  if base == '' then
+    file = vim.api.nvim_buf_get_name(0)
+  else
+    file = resolve_file(base) or (not base:match('%.md$') and resolve_file(base .. '.md'))
+  end
+  if not file or file == '' then
+    return nil
+  end
+  return file, anchor and find_heading(file, anchor)
+end
+
 local function follow_link()
   local url = url_under_cursor()
   if url then
     return vim.ui.open(url)
   end
-  local file = resolve_file(file_under_cursor())
+  local file, lnum = resolve_link(file_under_cursor())
   if file then
-    return link_jump(file)
+    return link_jump(file, lnum)
   end
   vim.lsp.buf.definition({
     on_list = function(opts)
