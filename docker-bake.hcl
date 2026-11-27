@@ -21,7 +21,7 @@ target "_common" {
 
   args = {
     NEOVIM_VERSION = "0.12.6"
-    TREE_SITTER_VERSION = "0.27.0"
+    TREE_SITTER_VERSION = "0.27.2"
     NODE_VERSION = "24"
     PYTHON_VERSION = "3.13"
     UV_VERSION = "0.12.14"
