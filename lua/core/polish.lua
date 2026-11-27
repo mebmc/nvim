@@ -16,6 +16,7 @@ vim.filetype.add {
     tfvars = 'terraform',
     tfstate = 'json',
     tofu = 'opentofu',
+    tofuvars = 'opentofu-vars',
     yml = yaml_ft,
     yaml = yaml_ft,
     kdl = 'kdl',

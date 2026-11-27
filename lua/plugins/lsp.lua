@@ -150,11 +150,6 @@ return {
         init_options = {
           terraform = { path = executable('wrapped-terraform') },
         },
-        settings = {
-          terraform = {
-            formatting = { provider = 'terraform_fmt' },
-          },
-        },
       })
 
       vim.lsp.config('tofu_ls', {
@@ -162,11 +157,7 @@ return {
         init_options = {
           opentofu = { path = executable('wrapped-opentofu') },
         },
-        settings = {
-          terraform = {
-            formatting = { provider = 'terraform_fmt' },
-          },
-        },
+        filetypes = { 'opentofu', 'opentofu-vars' },
       })
 
       -- for _, server in ipairs(servers) do

@@ -206,6 +206,7 @@ return {
     textobject_keys()
     selection_keys()
 
+    vim.treesitter.language.register('terraform', 'opentofu-vars')
     vim.api.nvim_create_autocmd('FileType', {
       group = vim.api.nvim_create_augroup('treesitter_attach', { clear = true }),
       callback = on_filetype,
