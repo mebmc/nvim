@@ -17,8 +17,10 @@ function M.navigate(dir)
   local win = vim.api.nvim_get_current_win()
   vim.cmd('wincmd ' .. wincmd[dir])
   if in_rex and vim.api.nvim_get_current_win() == win then
-    vim.fn.jobstart({ 'rex', 'do', '-s', vim.env.REX_SESSION, '-b', vim.env.REX_BLOCK,
-      'rexkit_focus', 'direction=' .. dir, 'force=true' }, { detach = true })
+    vim.fn.jobstart(
+      { 'rex', 'do', '-s', vim.env.REX_SESSION, '-b', vim.env.REX_BLOCK, 'rexkit_focus', 'direction=' .. dir, 'force=true' },
+      { detach = true }
+    )
   end
 end
 
@@ -36,8 +38,19 @@ function M.split(pct, dir, right)
   if in_tmux then
     vim.fn.system({ 'tmux', 'splitw', right and '-h' or '-v', '-l', pct .. '%', '-c', dir })
   elseif in_rex then
-    vim.fn.system({ 'rex', 'split', '-s', vim.env.REX_SESSION, '-b', vim.env.REX_BLOCK,
-      '--split=' .. (right and 'right' or 'below'), '--ratio', tostring(pct), '-c', dir })
+    vim.fn.system({
+      'rex',
+      'split',
+      '-s',
+      vim.env.REX_SESSION,
+      '-b',
+      vim.env.REX_BLOCK,
+      '--split=' .. (right and 'right' or 'below'),
+      '--ratio',
+      tostring(pct),
+      '-c',
+      dir,
+    })
   else
     vim.notify('Not in tmux or Rex', vim.log.levels.WARN)
   end

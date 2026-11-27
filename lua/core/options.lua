@@ -1,7 +1,7 @@
 local opt = vim.opt
 
 -- Session Management
-opt.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
+opt.sessionoptions = 'blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions'
 
 -- Line Numbers
 opt.relativenumber = true
@@ -24,7 +24,7 @@ vim.opt.autoindent = true
 -- opt.autoindent = true
 -- vim.bo.softtabstop = 4
 
-opt.switchbuf = "useopen"
+opt.switchbuf = 'useopen'
 
 -- Line Wrapping
 opt.wrap = true
@@ -38,28 +38,28 @@ opt.cursorline = true
 
 -- Appearance
 opt.termguicolors = true
-opt.background = "dark"
-opt.signcolumn = "yes"
+opt.background = 'dark'
+opt.signcolumn = 'yes'
 vim.diagnostic.config({
-	float = { border = "rounded" }, -- add border to diagnostic popups
-	virtual_text = { current_line = true }, -- full message only on the cursor line
+  float = { border = 'rounded' }, -- add border to diagnostic popups
+  virtual_text = { current_line = true }, -- full message only on the cursor line
 })
 
 -- Backspace
-opt.backspace = "indent,eol,start"
+opt.backspace = 'indent,eol,start'
 
 -- Clipboard
-opt.clipboard:append("unnamedplus")
+opt.clipboard:append('unnamedplus')
 
 -- Split Windows
 opt.splitright = true
 opt.splitbelow = true
 
 -- Consider - as part of keyword
-opt.iskeyword:append("-")
+opt.iskeyword:append('-')
 
 -- Disable the mouse while in nvim
-opt.mouse = "a"
+opt.mouse = 'a'
 
 -- Conceal
 opt.conceallevel = 2
@@ -68,18 +68,18 @@ opt.conceallevel = 2
 opt.foldlevel = 20
 
 -- Guides
-opt.colorcolumn = "120,160"
+opt.colorcolumn = '120,160'
 opt.textwidth = 0
 
 -- Spell
 opt.spell = true
-opt.spelllang = "en_gb,en,cjk"
+opt.spelllang = 'en_gb,en,cjk'
 -- zg adds words to this repo's list. Left empty, Neovim writes them to
 -- stdpath('data')/site/spell instead, outside git.
-opt.spellfile = vim.fn.stdpath("config") .. "/spell/en.utf-8.add"
+opt.spellfile = vim.fn.stdpath('config') .. '/spell/en.utf-8.add'
 -- No "should start with a capital" marks: in config and code, the first word
 -- after a blank line (a YAML key, say) isn't the start of a sentence.
-opt.spellcapcheck = ""
+opt.spellcapcheck = ''
 
 -- Autoformat
 vim.g.autoformat = true
