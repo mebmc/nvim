@@ -23,9 +23,7 @@ return {
 
     formatters = {
       shfmt = {
-        prepend_args = function(self, ctx)
-          return { '-i', '4' }
-        end,
+        prepend_args = { '-i', '4' },
       },
     },
   },
