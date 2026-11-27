@@ -34,6 +34,7 @@ opt.signcolumn = 'yes'
 vim.diagnostic.config({
   float = { border = 'rounded' }, -- add border to diagnostic popups
   virtual_text = { current_line = true }, -- full message only on the cursor line
+  severity_sort = true,
   jump = {
     on_jump = function(diagnostic, bufnr)
       if diagnostic then
