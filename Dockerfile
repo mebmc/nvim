@@ -40,8 +40,19 @@ ENV MISE_CACHE_DIR="/mise/cache"
 ENV MISE_INSTALL_PATH="/usr/local/bin/mise"
 ENV PATH="/mise/shims:$PATH"
 
-RUN curl https://mise.run | MISE_INSTALL_PATH=/usr/local/bin/mise sh \
-    && rm -rf /tmp/*
+ARG TARGETARCH
+ARG MISE_VERSION=2026.11.11
+ARG MISE_SHA256_amd64=be6f46a4cc3d5532acf359f163cf7ce80ceb43e5718d7b9049165a340fb02e2d
+ARG MISE_SHA256_arm64=2fd4b495e19d8a10dcfc0e0badea539fd745bd697473b59d18acc2ee8ef8c815
+RUN case "${TARGETARCH}" in \
+        amd64) arch=x64 sha="${MISE_SHA256_amd64}" ;; \
+        arm64) arch=arm64 sha="${MISE_SHA256_arm64}" ;; \
+        *) echo "unsupported arch ${TARGETARCH}" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSLo "${MISE_INSTALL_PATH}" \
+        "https://github.com/jdx/mise/releases/download/v${MISE_VERSION}/mise-v${MISE_VERSION}-linux-${arch}" \
+    && echo "${sha}  ${MISE_INSTALL_PATH}" | sha256sum -c - \
+    && chmod 0755 "${MISE_INSTALL_PATH}"
 
 RUN mkdir /home/user \
     && echo 'user:x:999:' >> /etc/group \
