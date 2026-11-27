@@ -1,6 +1,5 @@
 return {
   'chrisgrieser/nvim-recorder',
-  dependencies = 'rcarriga/nvim-notify', -- optional
   opts = {
     slots = { 'x', 'z' },
 
