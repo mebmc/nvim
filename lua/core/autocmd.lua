@@ -202,20 +202,7 @@ vim.api.nvim_create_autocmd('FileType', {
 
 vim.cmd('autocmd! TermOpen term://* lua set_terminal_keymaps()')
 
--- YAML
-
-vim.cmd([[autocmd BufRead,BufNewFile *.yaml,*.yml set filetype=yaml]])
-vim.cmd([[autocmd BufRead,BufNewFile *.gitlab-ci.yaml,*.gitlab-ci.yml set filetype=yaml.gitlab]])
-
--- Terraform
-
-vim.cmd([[silent! autocmd! filetypedetect BufRead,BufNewFile *.tf]])
-vim.cmd([[autocmd BufRead,BufNewFile *.hcl set filetype=hcl]])
-vim.cmd([[autocmd BufRead,BufNewFile .terraformrc,terraform.rc set filetype=hcl]])
-vim.cmd([[autocmd BufRead,BufNewFile *.tf,*.tfvars set filetype=terraform]])
-vim.cmd([[autocmd BufRead,BufNewFile *.tofu set filetype=opentofu]])
-vim.cmd([[autocmd BufRead,BufNewFile *.tfstate,*.tfstate.backup set filetype=json]])
-
+-- Filetypes are set in core/polish.lua (vim.filetype.add)
 vim.treesitter.language.register('terraform', { 'opentofu' })
 
 -- Spelling: Neovim reads the compiled .add.spl, not the .add word list, and

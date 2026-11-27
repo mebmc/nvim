@@ -29,6 +29,8 @@ check:
   stylua --check init.lua lua/ docker/
   scripts/smoke.sh init.lua 3000 'filetype: lua' 'treesitter: lua' 'lsp: lua_ls'
   scripts/smoke.sh scripts/smoke.sh 3000 'filetype: sh' 'treesitter: bash' 'lsp: bashls'
+  scripts/smoke.sh tests/fixtures/roles/web/tasks/main.yml 3000 'filetype: yaml.ansible'
+  scripts/smoke.sh tests/fixtures/deploy.gitlab-ci.yml 0 'filetype: yaml.gitlab'
 
 # Build all targets for amd64 and arm64
 [group('docker')]

@@ -11,11 +11,22 @@ end
 
 vim.filetype.add {
   extension = {
+    hcl = 'hcl',
     tf = 'terraform',
+    tfvars = 'terraform',
+    tfstate = 'json',
     tofu = 'opentofu',
     yml = yaml_ft,
     yaml = yaml_ft,
     kdl = 'kdl',
+  },
+  filename = {
+    ['.terraformrc'] = 'hcl',
+    ['terraform.rc'] = 'hcl',
+  },
+  pattern = {
+    ['.*%.gitlab%-ci%.ya?ml'] = 'yaml.gitlab',
+    ['.*%.tfstate%.backup'] = 'json',
   },
 }
 
