@@ -10,7 +10,6 @@ return {
     {'<leader><space>', function() Snacks.picker.buffers() end, desc = 'Buffers',},
     {'<leader>f/', function() Snacks.picker.grep() end, desc = 'Grep',},
     {'<leader>fn', function() Snacks.picker.notifications() end, desc = 'Notification History',},
-    {'<leader>fe', function() Snacks.explorer() end, desc = 'File Explorer',},
     -- find
     {'<leader>fc', function() Snacks.picker.files({ cwd = vim.fn.stdpath('config') }) end, desc = 'Find Config File',},
     {'<leader>ff', function() Snacks.picker.files() end, desc = 'Find Files',},
@@ -88,10 +87,6 @@ return {
         return vim.g.snacks_dim ~= false and vim.b[buf].snacks_dim ~= false and vim.bo[buf].buftype == ''
       end,
     },
-    explorer = {
-      enabled = true,
-      replace_netrw = false, -- oil opens directories
-    },
     indent = {
       enabled = true,
     },
@@ -110,9 +105,6 @@ return {
       enabled = true,
     },
     scope = {
-      enabled = true,
-    },
-    scroll = {
       enabled = true,
     },
     statuscolumn = {
