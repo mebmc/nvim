@@ -140,12 +140,15 @@ return {
         },
       })
 
+      local function executable(cmd)
+        local path = vim.fn.exepath(cmd)
+        return path ~= '' and path or nil
+      end
+
       vim.lsp.config('terraformls', {
         capabilities = capabilities,
         init_options = {
-          terraform = {
-            path = vim.fs.normalize(vim.env.HOME .. '/.scripts/wtf'),
-          },
+          terraform = { path = executable('wrapped-terraform') },
         },
         settings = {
           terraform = {
@@ -157,9 +160,7 @@ return {
       vim.lsp.config('tofu_ls', {
         capabilities = capabilities,
         init_options = {
-          terraform = {
-            path = vim.fs.normalize(vim.env.HOME .. '/.scripts/wot'),
-          },
+          opentofu = { path = executable('wrapped-opentofu') },
         },
         settings = {
           terraform = {
