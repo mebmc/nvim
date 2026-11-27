@@ -128,22 +128,15 @@ keymap.set('n', '<leader>rB', function()
 end, { silent = true, desc = 'term buf path' })
 
 -- Hunks: mini.diff, against @- in jj repos and the index in git repos (see
--- lua/plugins/mini.lua). mini.diff also maps ]j [j ]J [J, gh (stage) and gH
--- (reset). Staging is git only: jj has no index.
-local function hunks_at_cursor(action)
-  return function()
-    local line = vim.fn.line('.')
-    MiniDiff.do_hunks(0, action, { line_start = line, line_end = line })
-  end
-end
+-- lua/plugins/mini.lua). mini.diff maps ]j [j ]J [J, and the gh (stage) and
+-- gH (reset) operators: ghgh stages the hunk under the cursor, gHgh resets
+-- it. Staging is git only: jj has no index.
 keymap.set('n', '<leader>gd', function()
   MiniDiff.toggle_overlay(0)
 end, { desc = 'toggle diff overlay' })
-keymap.set('n', '<leader>gh', hunks_at_cursor('reset'), { desc = 'reset hunk' })
 keymap.set('n', '<leader>gr', function()
   MiniDiff.do_hunks(0, 'reset')
 end, { desc = 'reset buffer' })
-keymap.set('n', '<leader>gs', hunks_at_cursor('apply'), { desc = 'stage hunk (git)' })
 keymap.set('n', '<leader>gS', function()
   MiniDiff.do_hunks(0, 'apply')
 end, { desc = 'stage buffer (git)' })
