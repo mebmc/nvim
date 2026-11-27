@@ -50,16 +50,19 @@ keymap.set('n', '<leader>u2', '<cmd>set autoindent expandtab tabstop=2 shiftwidt
 keymap.set('n', '<leader>u4', '<cmd>set autoindent expandtab tabstop=4 shiftwidth=4<cr>', { desc = 'tab size 4' })
 keymap.set('n', '<leader>u8', '<cmd>set autoindent expandtab tabstop=8 shiftwidth=8<cr>', { desc = 'tab size 8' })
 keymap.set('n', '<leader>uS', '<cmd>set noscrollbind<cr>', { desc = 'stop scrollbind' })
-keymap.set('n', '<leader>uT', '<cmd>TransparentToggle<cr>', { desc = 'toggle transparent' })
 keymap.set('n', '<leader>ub', function()
   vim.o.showtabline = vim.o.showtabline == 0 and 2 or 0
 end, { desc = 'toggle buffer list' })
-keymap.set('n', '<leader>uZ', '<cmd>ZenMode<cr>', { desc = 'toggle zenmode' })
-keymap.set('n', '<leader>uc', '<cmd>CloakToggle<cr>', { desc = 'toggle cloak' })
-keymap.set('n', '<leader>um', '<cmd>RenderMarkdown toggle<cr>', { desc = 'toggle render markdown' })
+keymap.set('n', '<leader>uZ', function()
+  Snacks.zen()
+end, { desc = 'toggle zen mode' })
 keymap.set('n', '<leader>us', '<cmd>set scrollbind<cr>', { desc = 'set scrollbind' })
-keymap.set('n', '<leader>ut', '<cmd>TroubleToggle<cr>', { desc = 'toggle trouble' })
-keymap.set('n', '<leader>uz', '<cmd>Twilight<cr>', { desc = 'toggle twilight' })
+keymap.set('n', '<leader>ut', function()
+  Snacks.picker.diagnostics()
+end, { desc = 'diagnostics' })
+keymap.set('n', '<leader>uz', function()
+  Snacks.toggle.dim():toggle()
+end, { desc = 'toggle dim outside scope' })
 
 -- Pane navigation across nvim windows and tmux/Rex panes (core/mux.lua)
 local mux = require('core.mux')
@@ -131,7 +134,9 @@ keymap.set('n', ']l', '<cmd>lnext<cr>', { desc = 'next location list item' })
 keymap.set('n', ']L', '<cmd>llast<cr>', { desc = 'last location list item' })
 
 -- Vim-maximizer
-keymap.set('n', '<leader>sm', '<cmd>MaximizerToggle<CR>', { desc = 'maximize tab' })
+keymap.set('n', '<leader>sm', function()
+  Snacks.zen.zoom()
+end, { desc = 'toggle maximize window' })
 
 -- Terminal
 local function buf_dir()
@@ -163,46 +168,49 @@ end, { silent = true, desc = 'term buf path' })
 -- keymap.set("n", "<leader>cn", "]c", { desc = "next diff hunk" })
 -- keymap.set("n", "<leader>cp", "[c", { desc = "previous diff hunk" })
 
--- Git
+-- Hunks: mini.diff, against @- in jj repos and the index in git repos (see
+-- lua/plugins/mini.lua). mini.diff also maps ]h [h ]H [H, gh (stage) and gH
+-- (reset). Staging is git only: jj has no index.
+local function hunks_at_cursor(action)
+  return function()
+    local line = vim.fn.line('.')
+    MiniDiff.do_hunks(0, action, { line_start = line, line_end = line })
+  end
+end
 keymap.set('n', ']g', function()
-  require('gitsigns').next_hunk()
-end, { desc = 'next git hunk' })
+  MiniDiff.goto_hunk('next')
+end, { desc = 'next hunk' })
 keymap.set('n', '[g', function()
-  require('gitsigns').prev_hunk()
-end, { desc = 'previous git hunk' })
-keymap.set('n', '<leader>gb', function()
-  require('gitsigns').blame_line()
-end, { desc = 'view git blame' })
-keymap.set('n', '<leader>gB', function()
-  require('gitsigns').blame_line { full = true }
-end, { desc = 'view full git blame' })
+  MiniDiff.goto_hunk('prev')
+end, { desc = 'previous hunk' })
 keymap.set('n', '<leader>gp', function()
-  require('gitsigns').preview_hunk()
-end, { desc = 'preview git hunk' })
-keymap.set('n', '<leader>gh', function()
-  require('gitsigns').reset_hunk()
-end, { desc = 'reset git hunk' })
-keymap.set('n', '<leader>gr', function()
-  require('gitsigns').reset_buffer()
-end, { desc = 'reset git buffer' })
-keymap.set('n', '<leader>gs', function()
-  require('gitsigns').stage_hunk()
-end, { desc = 'stage git hunk' })
-keymap.set('n', '<leader>gS', function()
-  require('gitsigns').stage_buffer()
-end, { desc = 'stage git buffer' })
-keymap.set('n', '<leader>gu', function()
-  require('gitsigns').undo_stage_hunk()
-end, { desc = 'unstage git hunk' })
+  MiniDiff.toggle_overlay(0)
+end, { desc = 'toggle diff overlay' })
 keymap.set('n', '<leader>gd', function()
-  require('gitsigns').diffthis()
-end, { desc = 'view git diff' })
-keymap.set('n', '<leader>gN', '<cmd>Neogit cwd=%:p:h<CR>', { desc = 'open neogit' })
-keymap.set('n', '<leader>gD', '<cmd>DiffviewOpen<CR>', { desc = 'diffview' })
-keymap.set('n', '<leader>gH', '<cmd>DiffviewFileHistory<CR>', { desc = 'diffview' })
+  MiniDiff.toggle_overlay(0)
+end, { desc = 'toggle diff overlay' })
+keymap.set('n', '<leader>gh', hunks_at_cursor('reset'), { desc = 'reset hunk' })
+keymap.set('n', '<leader>gr', function()
+  MiniDiff.do_hunks(0, 'reset')
+end, { desc = 'reset buffer' })
+keymap.set('n', '<leader>gs', hunks_at_cursor('apply'), { desc = 'stage hunk (git)' })
+keymap.set('n', '<leader>gS', function()
+  MiniDiff.do_hunks(0, 'apply')
+end, { desc = 'stage buffer (git)' })
 
--- Git-blame
-keymap.set('n', '<leader>gt', ':GitBlameToggle<CR>', { desc = 'toggle git blame' })
+-- Git history: snacks (git only)
+keymap.set('n', '<leader>gb', function()
+  Snacks.git.blame_line()
+end, { desc = 'git blame line' })
+keymap.set('n', '<leader>gB', function()
+  Snacks.git.blame_line({ count = 50 })
+end, { desc = 'git blame line, more history' })
+keymap.set('n', '<leader>gD', function()
+  Snacks.picker.git_diff()
+end, { desc = 'git diff hunks' })
+keymap.set('n', '<leader>gH', function()
+  Snacks.picker.git_log_file()
+end, { desc = 'git file history' })
 
 -- Plugin Manager
 keymap.set('n', '<leader>pi', function()
@@ -262,14 +270,16 @@ keymap.set('n', '[e', '<cmd>lua vim.diagnostic.jump({ count = -1, float = true }
 keymap.set('n', ']e', '<cmd>lua vim.diagnostic.jump({ count = 1, float = true })<CR>', { desc = 'next diagnostic' })
 
 keymap.set('n', '<leader>fj', function()
-  require('telescope.builtin').find_files({
-    prompt_title = 'jj changed files',
-    find_command = {
-      'sh',
-      '-c',
-      'jj diff --name-only',
-    },
-  })
+  local root = vim.fs.root(0, '.jj') or vim.fn.getcwd()
+  local res = vim.system({ 'jj', '--no-pager', '-R', root, 'diff', '--name-only' }, { text = true }):wait()
+  if res.code ~= 0 then
+    return vim.notify('jj diff failed: ' .. (res.stderr or ''), vim.log.levels.WARN)
+  end
+  local items = {}
+  for _, name in ipairs(vim.split(res.stdout, '\n', { trimempty = true })) do
+    table.insert(items, { text = name, file = vim.fs.joinpath(root, name) })
+  end
+  Snacks.picker.pick({ title = 'jj changed files', items = items, format = 'file' })
 end, { desc = 'jj changed files' })
 
 vim.keymap.set('n', '<Esc>', function()
@@ -281,19 +291,16 @@ end, {
   noremap = true,
 })
 
--- init.lua / keymaps.lua
+-- jj changed lines: mini.diff hunks, which diff against @- in jj repos
 keymap.set('n', ']j', function()
-  require('user.jj_jump').jump(1)
-end, { desc = 'Next jj changed line' })
-
+  MiniDiff.goto_hunk('next')
+end, { desc = 'next jj change' })
 keymap.set('n', '[j', function()
-  require('user.jj_jump').jump(-1)
-end, { desc = 'Previous jj changed line' })
-
+  MiniDiff.goto_hunk('prev')
+end, { desc = 'previous jj change' })
 keymap.set('n', '[J', function()
-  require('user.jj_jump').first()
-end, { desc = 'First jj changed line' })
-
+  MiniDiff.goto_hunk('first')
+end, { desc = 'first jj change' })
 keymap.set('n', ']J', function()
-  require('user.jj_jump').last()
-end, { desc = 'Last jj changed line' })
+  MiniDiff.goto_hunk('last')
+end, { desc = 'last jj change' })

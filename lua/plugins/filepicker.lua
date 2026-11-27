@@ -113,10 +113,8 @@ return {
         require('core.mux').split(40, require('oil').get_current_dir(), true)
       end,
       ['<Space><C-\\>'] = function()
-        vim.cmd('ToggleTerm direction=float --dir ' .. require('oil').get_current_dir())
+        Snacks.terminal(nil, { cwd = require('oil').get_current_dir(), win = { position = 'float' } })
       end,
-
-      -- keymap.set("n", "<leader>rf", "<cmd>ToggleTerm direction=float<CR>", { desc = "term float" })
     },
     -- Configuration for the floating keymaps help window
     keymaps_help = {

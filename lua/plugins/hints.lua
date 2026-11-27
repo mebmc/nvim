@@ -45,7 +45,7 @@ return {
       { '<leader>s', group = 'split', mode = { 'n', 'v' } },
       { '<leader>t', group = 'tabs', mode = { 'n', 'v' } },
       { '<leader>u', group = 'options', mode = { 'n', 'v' } },
-      { '<leader>v', group = 'lspsaga', mode = { 'n', 'v' } },
+      { '<leader>v', group = 'lsp', mode = { 'n', 'v' } },
       { '<leader>w', group = 'write', mode = { 'n', 'v' } },
       { '<leader>x', group = 'quickfix', mode = { 'n', 'v' } },
     })
