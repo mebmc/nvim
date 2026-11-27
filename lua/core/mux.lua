@@ -6,17 +6,25 @@ local in_tmux = vim.env.TMUX ~= nil
 local in_rex = vim.env.REX_BLOCK ~= nil and not in_tmux
 
 local wincmd = { left = 'h', down = 'j', up = 'k', right = 'l' }
-local tmux_cmd = { left = 'Left', down = 'Down', up = 'Up', right = 'Right' }
+local tmux_dir = { left = 'L', down = 'D', up = 'U', right = 'R' }
+local tmux_edge = { left = 'pane_at_left', down = 'pane_at_bottom', up = 'pane_at_top', right = 'pane_at_right' }
 
--- Move to the window in DIR; at nvim's edge, move to the next pane.
+-- Move to the window in DIR; at nvim's edge, move to the next pane. In tmux,
+-- stay put when the window is zoomed or the pane is at the edge (no wrap), and
+-- save the buffer before leaving.
 function M.navigate(dir)
-  if in_tmux then
-    vim.cmd('TmuxNavigate' .. tmux_cmd[dir])
-    return
-  end
   local win = vim.api.nvim_get_current_win()
   vim.cmd('wincmd ' .. wincmd[dir])
-  if in_rex and vim.api.nvim_get_current_win() == win then
+  if vim.api.nvim_get_current_win() ~= win then
+    return
+  end
+  if in_tmux then
+    local flags = vim.fn.system({ 'tmux', 'display-message', '-p', '#{window_zoomed_flag}#{' .. tmux_edge[dir] .. '}' })
+    if vim.trim(flags) == '00' then
+      vim.cmd('silent! update')
+      vim.fn.system({ 'tmux', 'select-pane', '-' .. tmux_dir[dir] })
+    end
+  elseif in_rex then
     vim.fn.jobstart(
       { 'rex', 'do', '-s', vim.env.REX_SESSION, '-b', vim.env.REX_BLOCK, 'rexkit_focus', 'direction=' .. dir, 'force=true' },
       { detach = true }
@@ -26,7 +34,7 @@ end
 
 function M.navigate_previous()
   if in_tmux then
-    vim.cmd('TmuxNavigatePrevious')
+    vim.fn.system({ 'tmux', 'select-pane', '-l' })
   else
     vim.cmd('wincmd p')
   end
