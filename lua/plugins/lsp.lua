@@ -5,6 +5,8 @@ return {
     opts = {
       library = {
         { path = '${3rd}/luv/library', words = { 'vim%.uv' } },
+        { path = 'snacks.nvim', words = { 'Snacks' } },
+        { path = 'mini.nvim', words = { 'Mini%u' } },
       },
     },
   },
@@ -22,8 +24,6 @@ return {
       'b0o/schemastore.nvim',
     },
     config = function()
-      local capabilities = require('blink.cmp').get_lsp_capabilities()
-
       local servers = {
         'ansiblels',
         'bashls',
@@ -40,7 +40,6 @@ return {
       }
 
       vim.lsp.config('ansiblels', {
-        capabilities = capabilities,
         settings = {
           ansible = {
             ansible = {
@@ -61,7 +60,6 @@ return {
       })
 
       vim.lsp.config('bashls', {
-        capabilities = capabilities,
         filetypes = { 'sh', 'zsh' },
         settings = {
           bashIde = {
@@ -70,13 +68,7 @@ return {
         },
       })
 
-      vim.lsp.config('fish_lsp', {
-        capabilities = capabilities,
-        filetypes = { 'fish' },
-      })
-
       vim.lsp.config('jsonls', {
-        capabilities = capabilities,
         settings = {
           json = {
             schemas = require('schemastore').json.schemas(),
@@ -86,44 +78,23 @@ return {
       })
 
       vim.lsp.config('lua_ls', {
-        capabilities = capabilities,
         settings = {
           Lua = {
             runtime = { version = 'LuaJIT' },
-            diagnostics = { globals = { 'vim', 'Snacks' } },
             workspace = { checkThirdParty = false },
           },
         },
       })
 
       vim.lsp.config('marksman', {
-        capabilities = capabilities,
         root_markers = { '.marksman.toml', '.jj', '.git' },
       })
 
-      vim.lsp.config('pyright', {
-        capabilities = capabilities,
-        settings = {},
-      })
-
-      vim.lsp.config('ruff', {
-        capabilities = capabilities,
-        settings = {},
-      })
-
       vim.lsp.config('ts_ls', {
-        capabilities = capabilities,
-        filetypes = {
-          'javascript',
-          'javascriptreact',
-          'typescript',
-          'typescriptreact',
-        },
         root_markers = { 'package.json', '.git', '.jj' },
       })
 
       vim.lsp.config('yamlls', {
-        capabilities = capabilities,
         settings = {
           yaml = {
             customTags = {
@@ -146,25 +117,17 @@ return {
       end
 
       vim.lsp.config('terraformls', {
-        capabilities = capabilities,
         init_options = {
           terraform = { path = executable('wrapped-terraform') },
         },
       })
 
       vim.lsp.config('tofu_ls', {
-        capabilities = capabilities,
         init_options = {
           opentofu = { path = executable('wrapped-opentofu') },
         },
         filetypes = { 'opentofu', 'opentofu-vars' },
       })
-
-      -- for _, server in ipairs(servers) do
-      --   vim.lsp.config(server, {
-      --     capabilities = capabilities,
-      --   })
-      -- end
 
       require('mason-lspconfig').setup({
         ensure_installed = servers,

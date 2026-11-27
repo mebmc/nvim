@@ -4,7 +4,6 @@ return {
   lazy = false,
 
   -- stylua: ignore
-  ---@diagnostic disable: undefined-global
   keys = {
     -- Top Pickers & Explorer
     {'<leader>fF', function() Snacks.picker.smart() end, desc = 'Smart Find Files',},
