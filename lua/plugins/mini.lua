@@ -65,15 +65,12 @@ local function jj_source()
 end
 
 return {
-  'echasnovski/mini.nvim',
+  'nvim-mini/mini.nvim',
   lazy = false,
 
   config = function()
     require('mini.ai').setup({})
     require('mini.align').setup({})
-    require('mini.comment').setup({})
-    -- require('mini.completion').setup({})
-    -- require('mini.keymap').setup({})
     require('mini.move').setup({
       mappings = {
         up = 'K',
@@ -93,11 +90,9 @@ return {
     -- gx opens the URL under the cursor (Neovim's default), not exchange
     require('mini.operators').setup({ exchange = { prefix = '' } })
     require('mini.pairs').setup({})
-    require('mini.snippets').setup({})
     require('mini.splitjoin').setup({})
     require('mini.surround').setup({})
 
-    -- require('mini.basics').setup({})
     -- core.mappings owns [b [q [l [t [j, and [c stays diff navigation
     require('mini.bracketed').setup({
       buffer = { suffix = '' },
@@ -107,16 +102,10 @@ return {
       quickfix = { suffix = '' },
       treesitter = { suffix = '' },
     })
-    -- require('mini.bufremove').setup({})
-    require('mini.clue').setup({})
-    -- require('mini.cmdline').setup({})
-    -- require('mini.deps').setup({})
     -- jj first, so jj repos (colocated or not) diff against @-; git otherwise
     require('mini.diff').setup({
       source = { jj_source(), require('mini.diff').gen_source.git() },
     })
-    require('mini.extra').setup({})
-    require('mini.files').setup({})
     require('mini.git').setup({})
     require('mini.jump').setup({})
     require('mini.jump2d').setup({
@@ -128,34 +117,11 @@ return {
         start_jumping = '\\',
       },
     })
-    require('mini.misc').setup({})
-    require('mini.pick').setup({})
-    require('mini.sessions').setup({})
-    require('mini.visits').setup({})
 
-    -- require('mini.animate').setup({})
-    -- require('mini.base16').setup({})
-    require('mini.colors').setup({})
-    -- require('mini.cursorword').setup({}) -- snacks.words already highlights the word under the cursor
-    require('mini.hipatterns').setup({})
-    -- require('mini.hues').setup({
-    --     background = '#ff0000',
-    --     foreground = '#00ff00',
-    -- })
     require('mini.icons').setup({})
-    -- require('mini.indentscope').setup({
-    --   draw = {
-    --     animation = require('mini.indentscope').gen_animation.none(),
-    --   },
-    -- })
-    require('mini.map').setup({})
-    -- require('mini.starter').setup({})
     require('mini.statusline').setup({})
     require('mini.tabline').setup({})
     -- mini.tabline forces showtabline=2; start hidden, toggle with <leader>ub
     vim.o.showtabline = 0
-    -- require('mini.trailspace').setup({
-    --   only_in_normal_buffers = true,
-    -- })
   end,
 }
