@@ -1,6 +1,8 @@
 return {
   'nvim-treesitter/nvim-treesitter',
-  event = 'VeryLazy',
+  -- The main branch doesn't support lazy-loading: its queries must be on the
+  -- runtimepath before the first file's FileType event
+  lazy = false,
   dependencies = {
     'nvim-treesitter/nvim-treesitter-textobjects',
   },

@@ -167,6 +167,19 @@ vim.cmd('autocmd! TermOpen term://* lua set_terminal_keymaps()')
 vim.cmd([[autocmd BufRead,BufNewFile *.yaml,*.yml set filetype=yaml]])
 vim.cmd([[autocmd BufRead,BufNewFile *.gitlab-ci.yaml,*.gitlab-ci.yml set filetype=yaml.gitlab]])
 
+-- Treesitter highlighting for YAML, so spell checks only comments (the yaml
+-- queries mark only comments @spell) instead of every key and string.
+-- nvim-treesitter's main branch doesn't start highlighting itself, and
+-- yaml.gitlab uses the yaml parser.
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = { 'yaml', 'yaml.gitlab' },
+  callback = function(args)
+    if not pcall(vim.treesitter.start, args.buf, 'yaml') then
+      vim.notify_once('No yaml Treesitter parser: run :TSInstall yaml', vim.log.levels.WARN)
+    end
+  end,
+})
+
 -- Terraform
 
 vim.cmd([[silent! autocmd! filetypedetect BufRead,BufNewFile *.tf]])

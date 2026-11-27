@@ -79,6 +79,9 @@ opt.spelllang = "en_gb,en,cjk"
 -- zg adds words to this repo's list. Left empty, Neovim writes them to
 -- stdpath('data')/site/spell instead, outside git.
 opt.spellfile = vim.fn.stdpath("config") .. "/spell/en.utf-8.add"
+-- No "should start with a capital" marks: in config and code, the first word
+-- after a blank line (a YAML key, say) isn't the start of a sentence.
+opt.spellcapcheck = ""
 
 -- Autoformat
 vim.g.autoformat = true
