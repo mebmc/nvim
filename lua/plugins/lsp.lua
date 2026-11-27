@@ -34,6 +34,7 @@ return {
         'pyright',
         'ruff',
         'terraformls',
+        'tofu_ls',
         'ts_ls',
         'yamlls',
       }
