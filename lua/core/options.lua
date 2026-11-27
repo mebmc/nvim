@@ -15,15 +15,6 @@ vim.opt.shiftwidth = 2
 vim.opt.smartindent = true
 vim.opt.autoindent = true
 
--- vim.bo.softtabstop = 4
-
--- -- Tabs & Indentation
--- opt.tabstop = 4
--- opt.shiftwidth = 4
--- opt.expandtab = true
--- opt.autoindent = true
--- vim.bo.softtabstop = 4
-
 opt.switchbuf = 'useopen'
 
 -- Line Wrapping
@@ -61,9 +52,6 @@ opt.clipboard:append('unnamedplus')
 -- Split Windows
 opt.splitright = true
 opt.splitbelow = true
-
--- Consider - as part of keyword
-opt.iskeyword:append('-')
 
 -- Mouse in all modes
 opt.mouse = 'a'
