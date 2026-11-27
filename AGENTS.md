@@ -56,13 +56,14 @@ than embedding them in unrelated plugin files.
 ## Testing Guidelines
 
 Run `just check` before every commit: it checks formatting with stylua and
-smoke-tests startup on a few filetypes. `scripts/smoke.sh [file] [wait_ms]
-[expected_line...]` starts Neovim headless (sandbox-safe) with the config in
-its own checkout, so a jj workspace tests its change rather than
-`~/.config/nvim`. It opens the file, reports startup errors, the filetype,
-attached LSP clients and the Treesitter language, and fails unless each
-expected line (such as `'filetype: yaml.ansible'`) appears. Then exercise the
-affected feature.
+smoke-tests startup on a few filetypes, one `ok` or `FAIL` line per check.
+`scripts/smoke.sh [-q] [file] [wait_ms] [expected_line...]` starts Neovim
+headless (sandbox-safe) with the config in its own checkout, so a jj workspace
+tests its change rather than `~/.config/nvim`. It opens the file, reports
+startup errors, the filetype, attached LSP clients and the Treesitter language,
+and fails unless each expected line (such as `'filetype: yaml.ansible'`)
+appears. `-q` prints the report only on failure. Then exercise the affected
+feature.
 For plugin changes, run `:Lazy check` and confirm `lazy-lock.json` changes are
 expected. For LSP or formatter updates, open a representative filetype and verify
 the server or formatter attaches correctly.

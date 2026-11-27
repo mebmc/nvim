@@ -26,11 +26,24 @@ setup:
 # Check Lua formatting, then smoke-test startup on a few filetypes
 [group('check')]
 check:
-  stylua --check init.lua lua/ docker/
-  scripts/smoke.sh init.lua 3000 'filetype: lua' 'treesitter: lua' 'lsp: lua_ls'
-  scripts/smoke.sh scripts/smoke.sh 3000 'filetype: sh' 'treesitter: bash' 'lsp: bashls'
-  scripts/smoke.sh tests/fixtures/roles/web/tasks/main.yml 3000 'filetype: yaml.ansible'
-  scripts/smoke.sh tests/fixtures/deploy.gitlab-ci.yml 0 'filetype: yaml.gitlab'
+  #!/usr/bin/env bash
+  set -euo pipefail
+  start=$SECONDS
+  lua=(init.lua lua/ docker/)
+  if ! stylua --check "${lua[@]}"; then
+    echo "FAIL    stylua: run \`stylua ${lua[*]}\` to fix the diff above" >&2
+    exit 1
+  fi
+  echo "ok      stylua: ${lua[*]} formatted"
+  scripts/smoke.sh -q init.lua 3000 'filetype: lua' 'treesitter: lua' 'lsp: lua_ls'
+  scripts/smoke.sh -q scripts/smoke.sh 3000 'filetype: sh' 'treesitter: bash' 'lsp: bashls'
+  scripts/smoke.sh -q tests/fixtures/roles/web/tasks/main.yml 3000 'filetype: yaml.ansible'
+  scripts/smoke.sh -q tests/fixtures/deploy.gitlab-ci.yml 0 'filetype: yaml.gitlab'
+  if (( SECONDS - start > 30 )); then
+    echo "FAIL    check took $(( SECONDS - start ))s, over 30s (RULES.md rule 10)" >&2
+    exit 1
+  fi
+  echo "ok      all checks passed in $(( SECONDS - start ))s"
 
 # Build all targets for amd64 and arm64
 [group('docker')]

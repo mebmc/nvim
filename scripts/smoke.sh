@@ -4,11 +4,17 @@
 # startup errors, attached LSP clients and the Treesitter language
 # highlighting the buffer. Safe inside the agent sandbox: state/cache go to a
 # temp dir, no swap or ShaDa files are written.
-# Usage: scripts/smoke.sh [file] [wait_ms] [expected_line...]
+# Usage: scripts/smoke.sh [-q] [file] [wait_ms] [expected_line...]
 # Each expected_line must appear exactly in the report, such as
-# 'treesitter: lua' or 'filetype: yaml.ansible'.
+# 'treesitter: lua' or 'filetype: yaml.ansible'. With -q, the report is
+# printed only on failure; either way the last line is ok or FAIL.
 set -euo pipefail
 
+quiet=
+if [[ ${1:-} == -q ]]; then
+  quiet=1
+  shift
+fi
 file=${1:-}
 wait_ms=${2:-5000}
 shift $(($# < 2 ? $# : 2))
@@ -27,16 +33,21 @@ io.stdout:write('messages:\n', vim.fn.execute('messages'), '\n')"
 
 out=$(XDG_CONFIG_HOME="$tmp/config" XDG_STATE_HOME="$tmp/state" XDG_CACHE_HOME="$tmp/cache" \
   nvim --headless -n -i NONE ${file:+"$file"} -c "lua $lua" -c 'qa!' 2>&1)
-echo "$out"
+name="smoke ${file:-(no file)}"
+[[ -n $quiet ]] || echo "$out"
 
-if grep -qE '(^|[^a-z])(Error|E[0-9]+:)' <<<"$out"; then
-  echo 'smoke: FAIL (errors above)' >&2
+fail() {
+  [[ -z $quiet ]] || echo "$out"
+  echo "FAIL    $name: $1" >&2
   exit 1
+}
+if grep -qE '(^|[^a-z])(Error|E[0-9]+:)' <<<"$out"; then
+  fail 'errors in the report'
 fi
 for line in "$@"; do
-  if ! grep -qxF "$line" <<<"$out"; then
-    echo "smoke: FAIL (expected '$line')" >&2
-    exit 1
-  fi
+  grep -qxF "$line" <<<"$out" || fail "expected '$line'"
 done
-echo 'smoke: OK'
+
+field() { sed -n "s/^$1: //p" <<<"$out"; }
+lsp=$(field lsp)
+echo "ok      $name: filetype $(field filetype), treesitter $(field treesitter), lsp ${lsp:-none}"
