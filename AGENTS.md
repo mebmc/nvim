@@ -61,7 +61,7 @@ For plugin changes, run `:Lazy check` and confirm `lazy-lock.json` changes are
 expected. For LSP or formatter updates, open a representative filetype and verify
 the server or formatter attaches correctly.
 
-## Change & Pull Request Guidelines
+## Change Guidelines
 
 Use `jj` for source control. Inspect work with:
 
@@ -75,9 +75,11 @@ Set change descriptions with short imperative summaries, for example
 `Update plugins`, `Reset plugins`, and `Add typescript to lsp config`. Follow
 that style: keep the first line concise and describe the changed area.
 
-Pull requests should include a brief description, affected modules, manual
-validation performed, and screenshots only for visible UI changes such as themes,
-completion menus, or picker behavior.
+No pull requests: this is the live config (`~/.config/nvim`), and a change
+waiting on a branch doesn't take effect. Commit on top of `master` from your own
+jj workspace and move `master` to the new commit; push `master` only when asked.
+The user then rebases their working copy onto `master`. Put the affected modules
+and the manual validation you did in the change description.
 
 ## Agent-Specific Instructions
 
