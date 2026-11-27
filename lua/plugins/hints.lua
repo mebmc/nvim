@@ -31,6 +31,7 @@ return {
       { '<leader>9', hidden = true, mode = { 'n', 'v' } },
       { '<leader>L', group = 'location', mode = { 'n', 'v' } },
       { '<leader>b', group = 'buffers', mode = { 'n', 'v' } },
+      { '<leader>m', group = 'macros', mode = { 'n', 'v' } },
       { '<leader>f', group = 'find', mode = { 'n', 'v' } },
       { '<leader>g', group = 'git', mode = { 'n', 'v' } },
       { '<leader>p', group = 'packages', mode = { 'n', 'v' } },
