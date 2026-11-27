@@ -64,10 +64,8 @@ opt.mouse = "a"
 -- Conceal
 opt.conceallevel = 2
 
--- Folding
+-- Folding: Treesitter folds are set per window in lua/plugins/treesitter.lua
 opt.foldlevel = 20
-opt.foldmethod = "expr"
-opt.foldexpr = "nvim_treesitter#foldexpr()" -- Utilize Treesitter folds
 
 -- Guides
 opt.colorcolumn = "120,160"
