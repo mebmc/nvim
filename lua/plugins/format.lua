@@ -1,6 +1,10 @@
 return {
   'stevearc/conform.nvim',
   lazy = false,
+  init = function()
+    -- gq formats with conform too; LSP attach leaves a set formatexpr alone
+    vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
+  end,
   opts = {
     format_on_save = function(bufnr)
       -- :FormatDisable turns this off globally, :FormatDisable! for one buffer
