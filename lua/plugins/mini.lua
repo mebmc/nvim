@@ -95,7 +95,7 @@ return {
     require('mini.splitjoin').setup({})
     require('mini.surround').setup({})
 
-    -- Neovim owns [b [q [l [d, core.mappings [t [j, and [c stays diff navigation
+    -- Neovim owns [b [q [l [d [t, mini.diff [j, and [c stays diff navigation
     require('mini.bracketed').setup({
       buffer = { suffix = '' },
       comment = { suffix = '' },
@@ -106,8 +106,10 @@ return {
       treesitter = { suffix = '' },
     })
     -- jj first, so jj repos (colocated or not) diff against @-; git otherwise
+    -- ]j [j ]J [J: changes since @- in jj repos, hunks against the index in git
     require('mini.diff').setup({
       source = { jj_source(), require('mini.diff').gen_source.git() },
+      mappings = { goto_first = '[J', goto_prev = '[j', goto_next = ']j', goto_last = ']J' },
     })
     require('mini.git').setup({})
     require('mini.jump2d').setup({

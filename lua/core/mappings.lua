@@ -5,8 +5,6 @@ keymap.set('i', 'jk', '<ESC>', { desc = 'exit insert mode' })
 keymap.set('n', '<leader>ww', '<cmd>w<CR>', { desc = 'save' })
 keymap.set('n', '<leader>wq', '<cmd>wqa<CR>', { desc = 'save and quit' })
 keymap.set('n', '<leader>wb', '<cmd>w<CR><cmd>bd<CR>', { desc = 'save and close buffer' })
-keymap.set('n', '<leader>qQ', '<cmd>qa!<CR>', { desc = 'force quit' })
-keymap.set('n', '<leader>qq', '<cmd>qa<CR>', { desc = 'quit' })
 keymap.set('n', '<leader>qr', '<cmd>checktime<CR>', { desc = 'check/reload changed file' })
 keymap.set('n', 'q', '<cmd>confirm q<CR>', { desc = 'quit window' })
 keymap.set('n', 'Q', '<cmd>qa!<CR>', { desc = 'force quit' })
@@ -82,10 +80,6 @@ end, { desc = 'close other buffers' })
 -- Tab management
 keymap.set('n', '<leader>to', '<cmd>tabnew<CR>', { desc = 'open new tab' })
 keymap.set('n', '<leader>tq', '<cmd>tabclose<CR>', { desc = 'close tab' })
-keymap.set('n', '<leader>tn', '<cmd>tabn<CR>', { desc = 'next tab' })
-keymap.set('n', '<leader>tp', '<cmd>tabp<CR>', { desc = 'previous tab' })
-keymap.set('n', ']t', '<cmd>tabn<CR>', { desc = 'next tab' })
-keymap.set('n', '[t', '<cmd>tabp<CR>', { desc = 'previous tab' })
 
 -- Split window management
 keymap.set('n', '<leader>s\\', '<C-w>s', { desc = 'split horizontally' })
@@ -133,15 +127,8 @@ keymap.set('n', '<leader>rB', function()
   mux.split(50, buf_dir())
 end, { silent = true, desc = 'term buf path' })
 
--- -- Diff keymaps
--- keymap.set("n", "<leader>cc", "<cmd>diffput<CR>", { desc = "put diff" })
--- keymap.set("n", "<leader>cj", "<cmd>diffget 1<CR>", { desc = "get diff from left" })
--- keymap.set("n", "<leader>ck", "<cmd>diffget 3<CR>", { desc = "get diff from right" })
--- keymap.set("n", "<leader>cn", "]c", { desc = "next diff hunk" })
--- keymap.set("n", "<leader>cp", "[c", { desc = "previous diff hunk" })
-
 -- Hunks: mini.diff, against @- in jj repos and the index in git repos (see
--- lua/plugins/mini.lua). mini.diff also maps ]h [h ]H [H, gh (stage) and gH
+-- lua/plugins/mini.lua). mini.diff also maps ]j [j ]J [J, gh (stage) and gH
 -- (reset). Staging is git only: jj has no index.
 local function hunks_at_cursor(action)
   return function()
@@ -200,31 +187,22 @@ keymap.set('n', '<leader>ua', '<cmd>FormatDisable<CR>', { desc = 'disable auto f
 -- LSP
 keymap.set('n', 'gd', '<cmd>lua vim.lsp.buf.definition()<CR>', { desc = 'definition' })
 keymap.set('n', 'gD', '<cmd>lua vim.lsp.buf.declaration()<CR>', { desc = 'declaration' })
-keymap.set('n', '<leader>vf', '<cmd>lua vim.lsp.buf.format({async = true})<CR>', { desc = 'format' })
-keymap.set('v', '<leader>vf', '<cmd>lua vim.lsp.buf.format({async = true})<CR>', { desc = 'format' })
-keymap.set('v', '<leader>vs', ':sort<CR>', { desc = 'sort' })
+keymap.set({ 'n', 'x' }, '<leader>vf', function()
+  require('conform').format({ async = true, lsp_format = 'fallback' })
+end, { desc = 'format' })
+keymap.set('x', '<leader>vs', ':sort<CR>', { desc = 'sort' })
 
 keymap.set('n', 'gl', "<cmd>lua vim.diagnostic.open_float({ scope = 'line' })<CR>", { desc = 'line diagnostics' })
 
-keymap.set('n', '<leader>v<enter>', '<cmd>lua vim.lsp.buf.document_symbol()<CR>', { desc = 'outline / document symbols' })
-keymap.set('n', '<leader>vh', '<cmd>lua vim.lsp.buf.references()<CR>', { desc = 'lsp references' })
-keymap.set({ 'n', 'v' }, '<leader>va', '<cmd>lua vim.lsp.buf.code_action()<CR>', { desc = 'code action' })
-keymap.set('n', '<leader>vr', '<cmd>lua vim.lsp.buf.rename()<CR>', { desc = 'rename' })
-
-keymap.set('n', '<leader>vd', '<cmd>lua vim.lsp.buf.definition()<CR>', { desc = 'definition' })
-keymap.set('n', '<leader>vt', '<cmd>lua vim.lsp.buf.type_definition()<CR>', { desc = 'type definition' })
-
 keymap.set('n', '<leader>vb', '<cmd>lua vim.diagnostic.setloclist({ open = true })<CR>', { desc = 'buf diagnostics' })
 keymap.set('n', '<leader>vw', '<cmd>lua vim.diagnostic.setqflist({ open = true })<CR>', { desc = 'workspace diagnostics' })
-
-keymap.set('n', '<leader>vk', '<cmd>lua vim.lsp.buf.hover()<CR>', { desc = 'hover doc' })
 
 keymap.set('n', '<leader>vi', '<cmd>lua vim.lsp.buf.incoming_calls()<CR>', { desc = 'incoming calls' })
 keymap.set('n', '<leader>vo', '<cmd>lua vim.lsp.buf.outgoing_calls()<CR>', { desc = 'outgoing calls' })
 
 keymap.set('n', '<leader>fj', function()
   local root = vim.fs.root(0, '.jj') or vim.fn.getcwd()
-  local res = vim.system({ 'jj', '--no-pager', '-R', root, 'diff', '--name-only' }, { text = true }):wait()
+  local res = vim.system({ 'jj', '--no-pager', 'diff', '--name-only' }, { cwd = root, text = true }):wait()
   if res.code ~= 0 then
     return vim.notify('jj diff failed: ' .. (res.stderr or ''), vim.log.levels.WARN)
   end
@@ -236,17 +214,3 @@ keymap.set('n', '<leader>fj', function()
 end, { desc = 'jj changed files' })
 
 keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'clear search highlight' })
-
--- jj changed lines: mini.diff hunks, which diff against @- in jj repos
-keymap.set('n', ']j', function()
-  MiniDiff.goto_hunk('next')
-end, { desc = 'next jj change' })
-keymap.set('n', '[j', function()
-  MiniDiff.goto_hunk('prev')
-end, { desc = 'previous jj change' })
-keymap.set('n', '[J', function()
-  MiniDiff.goto_hunk('first')
-end, { desc = 'first jj change' })
-keymap.set('n', ']J', function()
-  MiniDiff.goto_hunk('last')
-end, { desc = 'last jj change' })

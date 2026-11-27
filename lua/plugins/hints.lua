@@ -27,8 +27,6 @@ return {
       { '<leader>5', hidden = true, mode = { 'n', 'v' } },
       { '<leader>6', hidden = true, mode = { 'n', 'v' } },
       { '<leader>7', hidden = true, mode = { 'n', 'v' } },
-      { '<leader>8', hidden = true, mode = { 'n', 'v' } },
-      { '<leader>9', hidden = true, mode = { 'n', 'v' } },
       { '<leader>L', group = 'location', mode = { 'n', 'v' } },
       { '<leader>b', group = 'buffers', mode = { 'n', 'v' } },
       { '<leader>m', group = 'macros', mode = { 'n', 'v' } },
