@@ -3,3 +3,6 @@
 .claude
 nvim.log
 spell/*.spl
+.workspaces
+mise.toml
+tests

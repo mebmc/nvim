@@ -23,6 +23,13 @@ sha := `jj log --no-graph -r 'heads(::@ ~ empty())' -T commit_id 2>/dev/null || 
 setup:
   mise install
 
+# Check Lua formatting, then smoke-test startup on a few filetypes
+[group('check')]
+check:
+  stylua --check init.lua lua/ docker/
+  scripts/smoke.sh init.lua 3000 'filetype: lua' 'treesitter: lua' 'lsp: lua_ls'
+  scripts/smoke.sh scripts/smoke.sh 3000 'filetype: sh' 'treesitter: bash' 'lsp: bashls'
+
 # Build all targets for amd64 and arm64
 [group('docker')]
 bake:

@@ -1,18 +1,21 @@
 #!/usr/bin/env bash
-# Headless smoke test: start nvim with this config, open a file, report
+# Headless smoke test: start nvim with the config in this checkout (not
+# ~/.config/nvim, so a jj workspace tests its own change), open a file, report
 # startup errors, attached LSP clients and the Treesitter language
 # highlighting the buffer. Safe inside the agent sandbox: state/cache go to a
 # temp dir, no swap or ShaDa files are written.
-# Usage: scripts/smoke.sh [file] [wait_ms] [expected_treesitter_lang]
-# With expected_treesitter_lang set, fail unless Treesitter highlights the
-# file with that language.
+# Usage: scripts/smoke.sh [file] [wait_ms] [expected_line...]
+# Each expected_line must appear exactly in the report, such as
+# 'treesitter: lua' or 'filetype: yaml.ansible'.
 set -euo pipefail
 
 file=${1:-}
 wait_ms=${2:-5000}
-expect_ts=${3:-}
+shift $(($# < 2 ? $# : 2))
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/nvim-smoke.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/config"
+ln -s "$(cd "$(dirname "$0")/.." && pwd)" "$tmp/config/nvim"
 
 lua="vim.wait(${wait_ms}, function() return #vim.lsp.get_clients({ bufnr = 0 }) > 0 end)
 vim.wait(500)
@@ -22,7 +25,7 @@ io.stdout:write('filetype: ', vim.bo.filetype, '\nlsp: ', table.concat(names, ',
 io.stdout:write('treesitter: ', hl and hl.tree:lang() or 'off', '\n')
 io.stdout:write('messages:\n', vim.fn.execute('messages'), '\n')"
 
-out=$(XDG_STATE_HOME="$tmp/state" XDG_CACHE_HOME="$tmp/cache" \
+out=$(XDG_CONFIG_HOME="$tmp/config" XDG_STATE_HOME="$tmp/state" XDG_CACHE_HOME="$tmp/cache" \
   nvim --headless -n -i NONE ${file:+"$file"} -c "lua $lua" -c 'qa!' 2>&1)
 echo "$out"
 
@@ -30,8 +33,10 @@ if grep -qE '(^|[^a-z])(Error|E[0-9]+:)' <<<"$out"; then
   echo 'smoke: FAIL (errors above)' >&2
   exit 1
 fi
-if [[ -n $expect_ts ]] && ! grep -qx "treesitter: $expect_ts" <<<"$out"; then
-  echo "smoke: FAIL (expected treesitter: $expect_ts)" >&2
-  exit 1
-fi
+for line in "$@"; do
+  if ! grep -qxF "$line" <<<"$out"; then
+    echo "smoke: FAIL (expected '$line')" >&2
+    exit 1
+  fi
+done
 echo 'smoke: OK'
