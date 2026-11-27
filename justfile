@@ -18,6 +18,11 @@ sha := `jj log --no-graph -r 'heads(::@ ~ empty())' -T commit_id 2>/dev/null || 
 # Jobs
 # -----------------------------------------------------------------------------
 
+# Install the tools pinned in mise.toml
+[group('setup')]
+setup:
+  mise install
+
 # Build all targets for amd64 and arm64
 [group('docker')]
 bake:

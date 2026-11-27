@@ -17,7 +17,9 @@ This repository is a personal Neovim configuration based on `nvim-starter-kit`.
 
 ## Build, Test, and Development Commands
 
-There is no build step. Validate changes by starting Neovim with this config:
+There is no build step. `just setup` installs the tools pinned in `mise.toml`
+(Neovim, stylua, the tree-sitter CLI); parser builds also need a C compiler.
+Validate changes by starting Neovim with this config:
 
 ```sh
 nvim
