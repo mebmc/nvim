@@ -2,13 +2,10 @@
 -- and treesitter parsers, and exit non-zero if any of them fails.
 local timeout = 30 * 60 * 1000
 
--- Formatters used by conform.nvim that are not LSP servers
-local extra_packages = {
-  'biome',
-  'shfmt',
-  'stylua',
-  'yamlfmt',
-}
+local function spec_opts(name)
+  local plugin = require('lazy.core.config').plugins[name]
+  return require('lazy.core.plugin').values(plugin, 'opts', false)
+end
 
 local registry = require('mason-registry')
 
@@ -22,7 +19,7 @@ end, 500) then
   error('mason registry refresh timed out', 0)
 end
 
-local packages = vim.deepcopy(extra_packages)
+local packages = vim.deepcopy(spec_opts('mason.nvim').ensure_installed)
 local lspconfig_to_package = require('mason-lspconfig').get_mappings().lspconfig_to_package
 for _, server in ipairs(require('mason-lspconfig.settings').current.ensure_installed) do
   table.insert(packages, lspconfig_to_package[server] or server)
@@ -45,7 +42,9 @@ local function settled()
     if failed[name] then
       error('mason package ' .. name .. ' failed to install: ' .. failed[name], 0)
     end
-    if not registry.get_package(name):is_installed() then
+    -- Mason can report a package installed before its install finishes
+    local pkg = registry.get_package(name)
+    if not pkg:is_installed() or pkg:is_installing() then
       return false
     end
   end
@@ -58,8 +57,7 @@ end
 
 -- nvim-treesitter (main branch) ignores ensure_installed, so read it from the spec
 require('lazy').load({ plugins = { 'nvim-treesitter' } })
-local plugin = require('lazy.core.config').plugins['nvim-treesitter']
-local opts = require('lazy.core.plugin').values(plugin, 'opts', false)
+local opts = spec_opts('nvim-treesitter')
 if not require('nvim-treesitter').install(opts.ensure_installed, { summary = true }):wait(timeout) then
   error('treesitter parsers failed to install', 0)
 end

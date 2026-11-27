@@ -13,7 +13,25 @@ return {
   {
     'mason-org/mason.nvim',
     lazy = false,
-    opts = {},
+    -- Tools that aren't LSP servers: conform's formatters, and shellcheck for
+    -- bashls. Installed at startup here, and by docker/bootstrap.lua in the image.
+    opts = { ensure_installed = { 'biome', 'shellcheck', 'shfmt', 'stylua', 'yamlfmt' } },
+    config = function(_, opts)
+      local tools = opts.ensure_installed
+      require('mason').setup(vim.tbl_extend('force', opts, { ensure_installed = nil }))
+      if #vim.api.nvim_list_uis() == 0 then
+        return
+      end
+      local registry = require('mason-registry')
+      registry.refresh(function()
+        for _, name in ipairs(tools) do
+          local pkg = registry.get_package(name)
+          if not pkg:is_installed() and not pkg:is_installing() then
+            pkg:install()
+          end
+        end
+      end)
+    end,
   },
   {
     'neovim/nvim-lspconfig',
@@ -26,21 +44,26 @@ return {
     config = function()
       local servers = {
         'ansiblels',
+        'basedpyright',
         'bashls',
+        'docker_language_server',
         'fish_lsp',
         'jsonls',
+        'just',
         'lua_ls',
         'marksman',
-        'pyright',
         'ruff',
+        'taplo',
         'terraformls',
         'tofu_ls',
         'ts_ls',
         'yamlls',
       }
-      -- Mason builds gopls with `go install`, so only ask for it where Go is
-      if vim.fn.executable('go') == 1 then
-        table.insert(servers, 'gopls')
+      -- Mason builds these from source, so only ask for them where the toolchain is
+      for server, toolchain in pairs({ gopls = 'go', gitlab_ci_ls = 'cargo', nil_ls = 'cargo' }) do
+        if vim.fn.executable(toolchain) == 1 then
+          table.insert(servers, server)
+        end
       end
 
       vim.lsp.config('ansiblels', {
@@ -61,6 +84,16 @@ return {
             },
           },
         },
+      })
+
+      -- ruff lints and organizes imports; basedpyright types and hovers
+      vim.lsp.config('basedpyright', {
+        settings = { basedpyright = { disableOrganizeImports = true } },
+      })
+      vim.lsp.config('ruff', {
+        on_attach = function(client)
+          client.server_capabilities.hoverProvider = false
+        end,
       })
 
       vim.lsp.config('bashls', {
@@ -92,6 +125,8 @@ return {
 
       vim.lsp.config('marksman', {
         root_markers = { '.marksman.toml', '.jj', '.git' },
+        -- .NET needs libicu unless told to skip it, and slim images lack it
+        cmd_env = { DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = '1' },
       })
 
       vim.lsp.config('ts_ls', {
