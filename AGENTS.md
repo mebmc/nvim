@@ -64,6 +64,8 @@ startup errors, the filetype, attached LSP clients and the Treesitter language,
 and fails unless each expected line (such as `'filetype: yaml.ansible'`)
 appears. `-q` prints the report only on failure. Then exercise the affected
 feature.
+Run `just audit` (gitleaks over the tree and the full history) after changing
+the Dockerfile, CI or anything that might hold a credential.
 For plugin changes, run `:Lazy check` and confirm `lazy-lock.json` changes are
 expected. For LSP or formatter updates, open a representative filetype and verify
 the server or formatter attaches correctly.
