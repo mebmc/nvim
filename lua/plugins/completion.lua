@@ -89,7 +89,7 @@ return {
           min_keyword_length = 2,
           opts = {
             dictionary_files = {
-              vim.fn.expand('~/.config/nvim/dictionary/custom.dict'),
+              vim.fn.stdpath('config') .. '/dictionary/custom.dict',
             },
           },
         },
