@@ -45,6 +45,12 @@ check:
   fi
   echo "ok      all checks passed in $(( SECONDS - start ))s"
 
+# Scan the working tree and the full git history for secrets, printing no values
+[group('check')]
+audit:
+  gitleaks dir --no-banner --redact .
+  gitleaks git --no-banner --redact .
+
 # Build all targets for amd64 and arm64
 [group('docker')]
 bake:
