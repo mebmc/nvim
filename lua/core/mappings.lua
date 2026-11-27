@@ -21,7 +21,6 @@ keymap.set('n', 'q', '<cmd>confirm q<CR>', { desc = 'quit window' })
 keymap.set('n', 'Q', '<cmd>qa!<CR>', { desc = 'force quit' })
 keymap.set('n', '<C-c>', '<cmd>:confirm qa<CR>', { desc = 'quit' })
 keymap.set('n', '<C-d>', '<cmd>qa!<CR>', { desc = 'force quit' })
-keymap.set('n', 'gx', '<cmd>!open <c-r><c-a><CR>', { desc = 'open URL under cursor' })
 keymap.set('n', 'gb', '<cmd>bprev<CR>', { desc = 'previous buffer' })
 keymap.set('n', 'gB', '<cmd>bnext<CR>', { desc = 'next buffer' })
 -- Go back after following a link or jumping to a definition (pops the tag stack,

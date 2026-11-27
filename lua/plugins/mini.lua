@@ -90,7 +90,8 @@ return {
         reindent_linewise = true,
       },
     })
-    require('mini.operators').setup({})
+    -- gx opens the URL under the cursor (Neovim's default), not exchange
+    require('mini.operators').setup({ exchange = { prefix = '' } })
     require('mini.pairs').setup({})
     require('mini.snippets').setup({})
     require('mini.splitjoin').setup({})
