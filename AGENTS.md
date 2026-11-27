@@ -50,8 +50,8 @@ Format Lua with `stylua` when available:
 stylua init.lua lua/
 ```
 
-Keep mappings, options, and autocmds in their existing `lua/core/` modules rather
-than embedding them in unrelated plugin files.
+Keep mappings, options, and autocmds in their existing `lua/core/` modules
+rather than embedding them in unrelated plugin files.
 
 ## Testing Guidelines
 
@@ -67,8 +67,8 @@ feature.
 Run `just audit` (gitleaks over the tree and the full history) after changing
 the Dockerfile, CI or anything that might hold a credential.
 For plugin changes, run `:Lazy check` and confirm `lazy-lock.json` changes are
-expected. For LSP or formatter updates, open a representative filetype and verify
-the server or formatter attaches correctly.
+expected. For LSP or formatter updates, open a representative filetype and
+verify the server or formatter attaches correctly.
 
 ## Change Guidelines
 
