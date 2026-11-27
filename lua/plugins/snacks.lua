@@ -12,7 +12,6 @@ return {
     {'<leader>fn', function() Snacks.picker.notifications() end, desc = 'Notification History',},
     {'<leader>fe', function() Snacks.explorer() end, desc = 'File Explorer',},
     -- find
-    {'<leader>fb', function() Snacks.picker.buffers() end, desc = 'Buffers',},
     {'<leader>fc', function() Snacks.picker.files({ cwd = vim.fn.stdpath('config') }) end, desc = 'Find Config File',},
     {'<leader>ff', function() Snacks.picker.files() end, desc = 'Find Files',},
     {'<leader>fp', function() Snacks.picker.projects() end, desc = 'Projects',},
@@ -34,7 +33,6 @@ return {
     -- Grep
     {'<leader>fsb', function() Snacks.picker.lines() end, desc = 'Buffer Lines',},
     {'<leader>fsB', function() Snacks.picker.grep_buffers() end, desc = 'Grep Open Buffers',},
-    {'<leader>fsg', function() Snacks.picker.grep() end, desc = 'Grep',},
     {'<leader>fsw', function() Snacks.picker.grep_word() end, desc = 'Visual selection or word', mode = { 'n', 'x' },},
     -- search
     {'<leader>fs"', function() Snacks.picker.registers() end, desc = 'Registers',},
@@ -58,11 +56,6 @@ return {
     {'<leader>fsu', function() Snacks.picker.undo() end, desc = 'Undo History',},
     {'<leader>fuC', function() Snacks.picker.colorschemes() end, desc = 'Colorschemes',},
     -- LSP
-    {'gr', function() Snacks.picker.lsp_references() end, nowait = true, desc = 'References',},
-    {'gI', function() Snacks.picker.lsp_implementations() end, desc = 'Goto Implementation',},
-    {'gy', function() Snacks.picker.lsp_type_definitions() end, desc = 'Goto T[y]pe Definition',},
-    {'gi', function() Snacks.picker.lsp_incoming_calls() end, desc = 'C[a]lls Incoming',},
-    {'go', function() Snacks.picker.lsp_outgoing_calls() end, desc = 'C[a]lls Outgoing',},
     {'<leader>fo', function() Snacks.picker.lsp_symbols() end, desc = 'LSP Symbols',},
     {'<leader>fO', function() Snacks.picker.lsp_workspace_symbols() end, desc = 'LSP Workspace Symbols',},
   },

@@ -3,20 +3,14 @@ local keymap = vim.keymap
 -- General keymaps
 keymap.set('i', 'jk', '<ESC>', { desc = 'exit insert mode' })
 keymap.set('n', '<leader>ww', '<cmd>w<CR>', { desc = 'save' })
-keymap.set('n', '<leader>Ww', '<cmd>w<CR>', { desc = 'save' })
 keymap.set('n', '<leader>wq', '<cmd>wqa<CR>', { desc = 'save and quit' })
-keymap.set('n', '<leader>Wq', '<cmd>wqa<CR>', { desc = 'save and quit' })
 keymap.set('n', '<leader>wb', '<cmd>w<CR><cmd>bd<CR>', { desc = 'save and close buffer' })
 keymap.set('n', '<leader>qQ', '<cmd>qa!<CR>', { desc = 'force quit' })
-keymap.set('n', '<leader>qb', '<cmd>bd<CR>', { desc = 'quit buffer' })
 keymap.set('n', '<leader>qq', '<cmd>qa<CR>', { desc = 'quit' })
 keymap.set('n', '<leader>qr', '<cmd>checktime<CR>', { desc = 'check/reload changed file' })
-keymap.set('n', '<leader>qs', '<cmd>close<CR>', { desc = 'close split' })
 keymap.set('n', 'q', '<cmd>confirm q<CR>', { desc = 'quit window' })
 keymap.set('n', 'Q', '<cmd>qa!<CR>', { desc = 'force quit' })
 keymap.set('n', '<C-c>', '<cmd>:confirm qa<CR>', { desc = 'quit' })
-keymap.set('n', 'gb', '<cmd>bprev<CR>', { desc = 'previous buffer' })
-keymap.set('n', 'gB', '<cmd>bnext<CR>', { desc = 'next buffer' })
 -- Go back after following a link or jumping to a definition (pops the tag stack,
 -- like <C-t>), skipping entries whose buffer has since been closed. With nothing
 -- to go back to, <BS> moves left as usual.
@@ -32,11 +26,13 @@ keymap.set('n', '<BS>', function()
   vim.fn.settagstack(0, { curidx = idx + 1 }, 'a')
   vim.cmd('pop')
 end, { desc = 'go back' })
--- keymap.set("n", "gq", "<cmd>bd<CR>", { desc = "close buffer" })
-keymap.set('n', 't', '"tp', { desc = 'paste t register' })
-keymap.set('n', 'T', '"tyy', { desc = 'copy t register' })
-keymap.set({ 'n', 'x' }, 't', '"tp', { desc = 'paste t register' })
-keymap.set('x', 'T', '"ty', { desc = 'copy selection to t register' })
+
+-- A second yank slot (register t): gy copies into it, X replaces with it, so
+-- XX swaps the line for the slot and . repeats on the next one
+keymap.set({ 'n', 'x' }, 'gy', '"ty', { desc = 'copy into slot' })
+keymap.set('n', 'X', '"tcr', { remap = true, desc = 'replace with slot' })
+keymap.set('n', 'XX', '"tcrr', { remap = true, desc = 'replace line with slot' })
+keymap.set('x', 'X', [["t<Cmd>lua MiniOperators.replace('visual')<CR>]], { desc = 'replace selection with slot' })
 
 -- User maps
 keymap.set('n', '<leader>u2', '<cmd>set autoindent expandtab tabstop=2 shiftwidth=2<cr>', { desc = 'tab size 2' })
@@ -80,14 +76,9 @@ keymap.set('n', '<leader>bn', '<cmd>enew<CR>', { desc = 'new buffer' })
 keymap.set('n', '<leader>bo', function()
   Snacks.bufdelete.other()
 end, { desc = 'close other buffers' })
-keymap.set('n', '[B', '<cmd>bfirst<CR>', { desc = 'first buffer' })
-keymap.set('n', '[b', '<cmd>bprevious<CR>', { desc = 'previous buffer' })
-keymap.set('n', ']b', '<cmd>bnext<CR>', { desc = 'next buffer' })
-keymap.set('n', ']B', '<cmd>blast<CR>', { desc = 'last buffer' })
 
 -- Tab management
 keymap.set('n', '<leader>to', '<cmd>tabnew<CR>', { desc = 'open new tab' })
-keymap.set('n', '<leader>tx', '<cmd>tabclose<CR>', { desc = 'close tab' })
 keymap.set('n', '<leader>tq', '<cmd>tabclose<CR>', { desc = 'close tab' })
 keymap.set('n', '<leader>tn', '<cmd>tabn<CR>', { desc = 'next tab' })
 keymap.set('n', '<leader>tp', '<cmd>tabp<CR>', { desc = 'previous tab' })
@@ -106,27 +97,11 @@ keymap.set('n', '<leader>sh', '5<C-w><', { desc = 'decrease split width' })
 
 -- quickfix keymaps
 keymap.set('n', '<leader>xo', '<cmd>copen<cr>', { desc = 'open quickfix' })
-keymap.set('n', '<leader>xf', '<cmd>cfirst<cr>', { desc = 'first quickfix item' })
-keymap.set('n', '<leader>xn', '<cmd>cnext<cr>', { desc = 'next quickfix item' })
-keymap.set('n', '<leader>xp', '<cmd>cprev<cr>', { desc = 'previous quickfix item' })
-keymap.set('n', '<leader>xl', '<cmd>clast<cr>', { desc = 'last quickfix item' })
 keymap.set('n', '<leader>xq', '<cmd>cclose<cr>', { desc = 'close quickfix' })
-keymap.set('n', '[Q', '<cmd>cfirst<cr>', { desc = 'first quickfix item' })
-keymap.set('n', '[q', '<cmd>cprev<cr>', { desc = 'previous quickfix item' })
-keymap.set('n', ']q', '<cmd>cnext<cr>', { desc = 'next quickfix item' })
-keymap.set('n', ']Q', '<cmd>clast<cr>', { desc = 'last quickfix item' })
 
 -- location list keymaps
 keymap.set('n', '<leader>Lo', '<cmd>lopen<cr>', { desc = 'open location list' })
-keymap.set('n', '<leader>Lf', '<cmd>lfirst<cr>', { desc = 'first location list item' })
-keymap.set('n', '<leader>Ln', '<cmd>lnext<cr>', { desc = 'next location list item' })
-keymap.set('n', '<leader>Lp', '<cmd>lprev<cr>', { desc = 'previous location list item' })
-keymap.set('n', '<leader>Ll', '<cmd>llast<cr>', { desc = 'last location list item' })
 keymap.set('n', '<leader>Lc', '<cmd>lclose<cr>', { desc = 'close location list' })
-keymap.set('n', '[L', '<cmd>lfirst<cr>', { desc = 'first location list item' })
-keymap.set('n', '[l', '<cmd>lprev<cr>', { desc = 'previous location list item' })
-keymap.set('n', ']l', '<cmd>lnext<cr>', { desc = 'next location list item' })
-keymap.set('n', ']L', '<cmd>llast<cr>', { desc = 'last location list item' })
 
 -- Vim-maximizer
 keymap.set('n', '<leader>sm', function()
@@ -172,15 +147,6 @@ local function hunks_at_cursor(action)
     MiniDiff.do_hunks(0, action, { line_start = line, line_end = line })
   end
 end
-keymap.set('n', ']g', function()
-  MiniDiff.goto_hunk('next')
-end, { desc = 'next hunk' })
-keymap.set('n', '[g', function()
-  MiniDiff.goto_hunk('prev')
-end, { desc = 'previous hunk' })
-keymap.set('n', '<leader>gp', function()
-  MiniDiff.toggle_overlay(0)
-end, { desc = 'toggle diff overlay' })
 keymap.set('n', '<leader>gd', function()
   MiniDiff.toggle_overlay(0)
 end, { desc = 'toggle diff overlay' })
@@ -242,26 +208,17 @@ keymap.set('n', '<leader>v<enter>', '<cmd>lua vim.lsp.buf.document_symbol()<CR>'
 keymap.set('n', '<leader>vh', '<cmd>lua vim.lsp.buf.references()<CR>', { desc = 'lsp references' })
 keymap.set({ 'n', 'v' }, '<leader>va', '<cmd>lua vim.lsp.buf.code_action()<CR>', { desc = 'code action' })
 keymap.set('n', '<leader>vr', '<cmd>lua vim.lsp.buf.rename()<CR>', { desc = 'rename' })
-keymap.set('n', '<leader>vR', '<cmd>lua vim.lsp.buf.rename()<CR>', { desc = 'rename project' })
 
 keymap.set('n', '<leader>vd', '<cmd>lua vim.lsp.buf.definition()<CR>', { desc = 'definition' })
-keymap.set('n', '<leader>vD', '<cmd>lua vim.lsp.buf.definition()<CR>', { desc = 'goto definition' })
 keymap.set('n', '<leader>vt', '<cmd>lua vim.lsp.buf.type_definition()<CR>', { desc = 'type definition' })
-keymap.set('n', '<leader>vT', '<cmd>lua vim.lsp.buf.type_definition()<CR>', { desc = 'goto type definition' })
 
-keymap.set('n', '<leader>vl', "<cmd>lua vim.diagnostic.open_float({ scope = 'line' })<CR>", { desc = 'line diagnostics' })
 keymap.set('n', '<leader>vb', '<cmd>lua vim.diagnostic.setloclist({ open = true })<CR>', { desc = 'buf diagnostics' })
 keymap.set('n', '<leader>vw', '<cmd>lua vim.diagnostic.setqflist({ open = true })<CR>', { desc = 'workspace diagnostics' })
-keymap.set('n', '<leader>vC', "<cmd>lua vim.diagnostic.open_float({ scope = 'cursor' })<CR>", { desc = 'cursor diagnostics' })
 
 keymap.set('n', '<leader>vk', '<cmd>lua vim.lsp.buf.hover()<CR>', { desc = 'hover doc' })
-keymap.set('n', '<leader>vK', '<cmd>lua vim.lsp.buf.hover()<CR>', { desc = 'hover doc' })
 
 keymap.set('n', '<leader>vi', '<cmd>lua vim.lsp.buf.incoming_calls()<CR>', { desc = 'incoming calls' })
 keymap.set('n', '<leader>vo', '<cmd>lua vim.lsp.buf.outgoing_calls()<CR>', { desc = 'outgoing calls' })
-
-keymap.set('n', '[e', '<cmd>lua vim.diagnostic.jump({ count = -1, float = true })<CR>', { desc = 'previous diagnostic' })
-keymap.set('n', ']e', '<cmd>lua vim.diagnostic.jump({ count = 1, float = true })<CR>', { desc = 'next diagnostic' })
 
 keymap.set('n', '<leader>fj', function()
   local root = vim.fs.root(0, '.jj') or vim.fn.getcwd()
@@ -276,14 +233,7 @@ keymap.set('n', '<leader>fj', function()
   Snacks.picker.pick({ title = 'jj changed files', items = items, format = 'file' })
 end, { desc = 'jj changed files' })
 
-vim.keymap.set('n', '<Esc>', function()
-  vim.cmd.nohlsearch()
-  vim.fn.setreg('/', '')
-end, {
-  desc = 'Clear search highlight',
-  silent = true,
-  noremap = true,
-})
+keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'clear search highlight' })
 
 -- jj changed lines: mini.diff hunks, which diff against @- in jj repos
 keymap.set('n', ']j', function()

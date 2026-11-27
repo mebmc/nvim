@@ -43,6 +43,13 @@ opt.signcolumn = 'yes'
 vim.diagnostic.config({
   float = { border = 'rounded' }, -- add border to diagnostic popups
   virtual_text = { current_line = true }, -- full message only on the cursor line
+  jump = {
+    on_jump = function(diagnostic, bufnr)
+      if diagnostic then
+        vim.diagnostic.open_float({ bufnr = bufnr, scope = 'cursor', focus = false })
+      end
+    end,
+  },
 })
 
 -- Backspace

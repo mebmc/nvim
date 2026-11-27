@@ -77,26 +77,29 @@ return {
         down = 'J',
         left = 'H',
         right = 'L',
-        line_up = 'K',
-        line_down = 'J',
-        line_left = 'H',
-        line_right = 'L',
+        line_up = '',
+        line_down = '',
+        line_left = '',
+        line_right = '',
       },
 
       options = {
         reindent_linewise = true,
       },
     })
-    -- gx opens the URL under the cursor (Neovim's default), not exchange
-    require('mini.operators').setup({ exchange = { prefix = '' } })
+    -- gx opens URLs (Neovim's default) and gr* are Neovim's LSP keys, so
+    -- replace lives on cr; no visual cr, which would make visual c wait
+    require('mini.operators').setup({ exchange = { prefix = '' }, replace = { prefix = '' } })
+    require('mini.operators').make_mappings('replace', { textobject = 'cr', line = 'crr', selection = '' })
     require('mini.pairs').setup({})
     require('mini.splitjoin').setup({})
     require('mini.surround').setup({})
 
-    -- core.mappings owns [b [q [l [t [j, and [c stays diff navigation
+    -- Neovim owns [b [q [l [d, core.mappings [t [j, and [c stays diff navigation
     require('mini.bracketed').setup({
       buffer = { suffix = '' },
       comment = { suffix = '' },
+      diagnostic = { suffix = '' },
       jump = { suffix = '' },
       location = { suffix = '' },
       quickfix = { suffix = '' },
@@ -107,7 +110,6 @@ return {
       source = { jj_source(), require('mini.diff').gen_source.git() },
     })
     require('mini.git').setup({})
-    require('mini.jump').setup({})
     require('mini.jump2d').setup({
       view = {
         dim = true,
