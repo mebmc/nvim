@@ -83,7 +83,9 @@ local function attach(buf, lang)
   if not pcall(vim.treesitter.start, buf, lang) then
     return false
   end
-  vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+  if vim.treesitter.query.get(lang, 'indents') then
+    vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+  end
   for _, win in ipairs(vim.fn.win_findbuf(buf)) do
     vim.wo[win][0].foldmethod = 'expr'
     vim.wo[win][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
@@ -206,7 +208,7 @@ return {
     textobject_keys()
     selection_keys()
 
-    vim.treesitter.language.register('terraform', 'opentofu-vars')
+    vim.treesitter.language.register('terraform', { 'opentofu', 'opentofu-vars' })
     vim.api.nvim_create_autocmd('FileType', {
       group = vim.api.nvim_create_augroup('treesitter_attach', { clear = true }),
       callback = on_filetype,

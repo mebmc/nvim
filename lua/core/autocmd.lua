@@ -1,27 +1,35 @@
-vim.api.nvim_create_autocmd({ 'BufWinEnter' }, {
-  -- group = 'userconfig',
-  desc = 'return cursor to where it was last time closing the file',
-  pattern = '*',
-  command = 'silent! normal! g`"zv',
-})
-
-function _G.set_terminal_keymaps()
-  local opts = { buffer = 0 }
-  vim.keymap.set('t', '<esc>', [[<C-\><C-n>]], opts)
-  vim.keymap.set('t', 'jk', [[<C-\><C-n>]], opts)
-  for key, dir in pairs({ h = 'left', j = 'down', k = 'up', l = 'right' }) do
-    vim.keymap.set('t', '<M-' .. key .. '>', function()
-      require('core.mux').navigate(dir)
-    end, opts)
-  end
-  vim.keymap.set('t', '<M-w>', [[<C-\><C-n><C-w>]], opts)
+local group = vim.api.nvim_create_augroup('core', { clear = true })
+local autocmd = function(event, opts)
+  vim.api.nvim_create_autocmd(event, vim.tbl_extend('force', { group = group }, opts))
 end
 
--- Disable markdown render
--- vim.cmd([[autocmd BufRead,BufNewFile *.md RenderMarkdown disable]])
+autocmd('BufReadPost', {
+  desc = 'return to the cursor position from the last time the file was open',
+  callback = function(args)
+    if vim.list_contains({ 'gitcommit', 'gitrebase', 'jjdescription' }, vim.bo[args.buf].filetype) then
+      return
+    end
+    vim.cmd('silent! normal! g`"zv')
+  end,
+})
+
+autocmd('TermOpen', {
+  desc = 'terminal-mode keys',
+  callback = function(args)
+    local opts = { buffer = args.buf }
+    vim.keymap.set('t', '<esc>', [[<C-\><C-n>]], opts)
+    vim.keymap.set('t', 'jk', [[<C-\><C-n>]], opts)
+    for key, dir in pairs({ h = 'left', j = 'down', k = 'up', l = 'right' }) do
+      vim.keymap.set('t', '<M-' .. key .. '>', function()
+        require('core.mux').navigate(dir)
+      end, opts)
+    end
+    vim.keymap.set('t', '<M-w>', [[<C-\><C-n><C-w>]], opts)
+  end,
+})
 
 -- Markdown/JSON: show all characters
-vim.api.nvim_create_autocmd('FileType', {
+autocmd('FileType', {
   pattern = { 'markdown', 'json', 'jsonc', 'json5' },
   callback = function()
     vim.opt_local.conceallevel = 0
@@ -183,17 +191,12 @@ local function follow_link()
   })
 end
 
-vim.api.nvim_create_autocmd('FileType', {
+autocmd('FileType', {
   pattern = 'markdown',
   callback = function(args)
     vim.keymap.set('n', '<CR>', follow_link, { buffer = args.buf, desc = 'follow link or file name' })
   end,
 })
-
-vim.cmd('autocmd! TermOpen term://* lua set_terminal_keymaps()')
-
--- Filetypes are set in core/polish.lua (vim.filetype.add)
-vim.treesitter.language.register('terraform', { 'opentofu' })
 
 -- Spelling: Neovim reads the compiled .add.spl, not the .add word list, and
 -- only zg rebuilds it. Rebuild at startup when it's missing (it's git-ignored,
@@ -201,7 +204,7 @@ vim.treesitter.language.register('terraform', { 'opentofu' })
 for _, add in ipairs(vim.split(vim.o.spellfile, ',', { trimempty = true })) do
   local add_time = vim.fn.getftime(add)
   if add_time >= 0 and vim.fn.getftime(add .. '.spl') < add_time then
-    local ok, err = pcall(vim.cmd, 'silent mkspell! ' .. vim.fn.fnameescape(add))
+    local ok, err = pcall(vim.cmd.mkspell, { add, bang = true, mods = { silent = true } })
     if not ok then
       vim.notify('mkspell failed for ' .. add .. ': ' .. err, vim.log.levels.WARN)
     end
