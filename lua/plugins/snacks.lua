@@ -103,6 +103,7 @@ return {
     },
     explorer = {
       enabled = true,
+      replace_netrw = false, -- oil opens directories
     },
     indent = {
       enabled = true,

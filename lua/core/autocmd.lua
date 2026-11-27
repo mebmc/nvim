@@ -31,23 +31,12 @@ vim.api.nvim_create_autocmd('FileType', {
 -- Markdown: <CR> follows links and file names. Jumps are recorded on the tag
 -- stack, so the global <BS> mapping (core/mappings.lua) goes back.
 
--- Open a file, or a directory in oil. Opening directories with :edit lets other
--- directory hijackers (snacks explorer) grab a reused directory buffer.
-local function open_path(path)
-  local ok, oil = pcall(require, 'oil')
-  if ok and vim.fn.isdirectory(path) == 1 then
-    oil.open(path)
-  else
-    vim.cmd.edit(vim.fn.fnameescape(path))
-  end
-end
-
 -- Open file at lnum/col (1-based) and record the jump on the tag stack
 local function link_jump(file, lnum, col)
   local win = vim.api.nvim_get_current_win()
   local from = { vim.api.nvim_get_current_buf(), vim.fn.line('.'), vim.fn.col('.'), 0 }
   local tagname = vim.fn.expand('<cword>')
-  if not pcall(open_path, file) then
+  if not pcall(vim.cmd.edit, vim.fn.fnameescape(file)) then
     return
   end
   vim.fn.settagstack(win, { items = { { tagname = tagname, from = from } } }, 't')

@@ -110,7 +110,6 @@ return {
     require('mini.extra').setup({})
     require('mini.files').setup({})
     require('mini.git').setup({})
-    require('mini.input').setup({})
     require('mini.jump').setup({})
     require('mini.jump2d').setup({
       view = {
@@ -142,24 +141,6 @@ return {
     --   },
     -- })
     require('mini.map').setup({})
-    require('mini.notify').setup({
-      lsp_progress = {
-        enable = false,
-        level = 'INFO',
-      },
-      window = {
-        config = function()
-          local has_statusline = vim.o.laststatus > 0
-          local pad = vim.o.cmdheight + (has_statusline and 1 or 0)
-
-          return {
-            anchor = 'SE',
-            col = vim.o.columns,
-            row = vim.o.lines - pad,
-          }
-        end,
-      },
-    })
     -- require('mini.starter').setup({})
     require('mini.statusline').setup({})
     require('mini.tabline').setup({})
