@@ -3,7 +3,6 @@ return {
   lazy = false,
   version = '1.*',
   dependencies = {
-    'onsails/lspkind.nvim',
     'nvim-mini/mini.nvim',
     'Kaiser-Yang/blink-cmp-dictionary',
   },
@@ -15,9 +14,8 @@ return {
       preset = 'default',
       ['<C-j>'] = { 'select_next', 'fallback' },
       ['<C-k>'] = { 'select_prev', 'fallback' },
-      ['<C-enter>'] = { 'accept', 'fallback' },
-      ['<enter>'] = { 'accept', 'fallback' },
-      ['<S-enter>'] = { 'fallback' },
+      -- Enter is always a newline; Shift-Enter accepts
+      ['<S-enter>'] = { 'accept', 'fallback' },
     },
 
     appearance = {
@@ -35,7 +33,7 @@ return {
             kind_icon = {
               text = function(ctx)
                 if ctx.source_name ~= 'Path' then
-                  return (require('lspkind').symbol_map[ctx.kind] or '') .. ctx.icon_gap
+                  return require('mini.icons').get('lsp', ctx.kind) .. ctx.icon_gap
                 end
 
                 local is_unknown_type = vim.tbl_contains({ 'link', 'socket', 'fifo', 'char', 'block', 'unknown' }, ctx.item.data.type)
@@ -66,7 +64,6 @@ return {
         'lazydev',
         'lsp',
         'path',
-        'snippets',
         'dictionary',
         'buffer',
       },
@@ -95,8 +92,6 @@ return {
         },
         buffer = {
           opts = {
-            -- get_bufnrs = vim.api.nvim_list_bufs,
-
             get_bufnrs = function()
               return vim.tbl_filter(function(bufnr)
                 return vim.bo[bufnr].buftype == ''
