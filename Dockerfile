@@ -106,7 +106,7 @@ RUN nvim --headless "+Lazy! restore" +qa
 
 # Install Mason packages and treesitter parsers
 RUN --mount=type=bind,source=docker/bootstrap.lua,target=/tmp/bootstrap.lua \
-    nvim --headless -c "luafile /tmp/bootstrap.lua"
+    nvim -u /home/user/.config/nvim/init.lua -l /tmp/bootstrap.lua
 
 VOLUME /builds
 

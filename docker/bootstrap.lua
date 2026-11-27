@@ -1,11 +1,6 @@
--- Run headless at image build time: install Mason packages and treesitter
--- parsers, then exit non-zero if anything is missing.
+-- Run with `nvim -u init.lua -l` at image build time: install Mason packages
+-- and treesitter parsers, and exit non-zero if any of them fails.
 local timeout = 30 * 60 * 1000
-
-local function fail(msg)
-  io.stderr:write(msg .. '\n')
-  vim.cmd('cquit 1')
-end
 
 -- Formatters used by conform.nvim that are not LSP servers
 local extra_packages = {
@@ -24,7 +19,7 @@ end)
 if not vim.wait(timeout, function()
   return refreshed
 end, 500) then
-  fail('mason registry refresh timed out')
+  error('mason registry refresh timed out', 0)
 end
 
 local packages = vim.deepcopy(extra_packages)
@@ -33,6 +28,11 @@ for _, server in ipairs(require('mason-lspconfig.settings').current.ensure_insta
   table.insert(packages, lspconfig_to_package[server] or server)
 end
 
+local failed = {}
+registry:on('package:install:failed', function(pkg, result)
+  failed[pkg.name] = tostring(result)
+end)
+
 for _, name in ipairs(packages) do
   local pkg = registry.get_package(name)
   if not pkg:is_installed() and not pkg:is_installing() then
@@ -40,24 +40,26 @@ for _, name in ipairs(packages) do
   end
 end
 
-local function missing()
-  return vim.tbl_filter(function(name)
-    return not registry.get_package(name):is_installed()
-  end, packages)
+local function settled()
+  for _, name in ipairs(packages) do
+    if failed[name] then
+      error('mason package ' .. name .. ' failed to install: ' .. failed[name], 0)
+    end
+    if not registry.get_package(name):is_installed() then
+      return false
+    end
+  end
+  return true
 end
 
-vim.wait(timeout, function()
-  return #missing() == 0
-end, 1000)
-
-if #missing() > 0 then
-  fail('mason packages not installed: ' .. table.concat(missing(), ', '))
+if not vim.wait(timeout, settled, 1000) then
+  error('mason packages timed out', 0)
 end
 
 -- nvim-treesitter (main branch) ignores ensure_installed, so read it from the spec
 require('lazy').load({ plugins = { 'nvim-treesitter' } })
 local plugin = require('lazy.core.config').plugins['nvim-treesitter']
 local opts = require('lazy.core.plugin').values(plugin, 'opts', false)
-require('nvim-treesitter').install(opts.ensure_installed, { summary = true }):wait(timeout)
-
-vim.cmd('qa')
+if not require('nvim-treesitter').install(opts.ensure_installed, { summary = true }):wait(timeout) then
+  error('treesitter parsers failed to install', 0)
+end
