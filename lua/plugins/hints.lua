@@ -3,8 +3,6 @@ return {
   lazy = false,
 
   opts = {
-    mode = 'n',
-    noremap = true,
     icons = {
       breadcrumb = '»', -- symbol used in the command line area that shows your active key combo
       separator = '➜', -- symbol used between a key and it's label
@@ -32,13 +30,9 @@ return {
       { '<leader>8', hidden = true, mode = { 'n', 'v' } },
       { '<leader>9', hidden = true, mode = { 'n', 'v' } },
       { '<leader>L', group = 'location', mode = { 'n', 'v' } },
-      { '<leader>O', group = 'obsidian', mode = { 'n', 'v' } },
       { '<leader>b', group = 'buffers', mode = { 'n', 'v' } },
-      { '<leader>d', group = 'dap', mode = { 'n', 'v' } },
-      { '<leader>e', group = 'llm', mode = { 'n', 'v' } },
       { '<leader>f', group = 'find', mode = { 'n', 'v' } },
       { '<leader>g', group = 'git', mode = { 'n', 'v' } },
-      { '<leader>n', group = 'notes', mode = { 'n', 'v' } },
       { '<leader>p', group = 'packages', mode = { 'n', 'v' } },
       { '<leader>q', group = 'quit', mode = { 'n', 'v' } },
       { '<leader>r', group = 'terminal', mode = { 'n', 'v' } },
