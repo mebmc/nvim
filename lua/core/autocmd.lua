@@ -17,9 +17,8 @@ autocmd('TermOpen', {
   desc = 'terminal-mode keys',
   callback = function(args)
     local opts = { buffer = args.buf }
-    vim.keymap.set('t', '<esc>', [[<C-\><C-n>]], opts)
     vim.keymap.set('t', 'jk', [[<C-\><C-n>]], opts)
-    for key, dir in pairs({ h = 'left', j = 'down', k = 'up', l = 'right' }) do
+    for key, dir in pairs({ H = 'left', J = 'down', K = 'up', L = 'right' }) do
       vim.keymap.set('t', '<M-' .. key .. '>', function()
         require('core.mux').navigate(dir)
       end, opts)
