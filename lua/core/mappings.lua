@@ -1,6 +1,3 @@
---_ Set leader key to space
-vim.g.mapleader = ' '
-
 local keymap = vim.keymap
 
 -- General keymaps
@@ -80,7 +77,9 @@ keymap.set({ 'n', 'i' }, '<M-\\>', mux.navigate_previous, { desc = 'navigate pre
 keymap.set('n', '<leader>bq', '<cmd>bd<CR>', { desc = 'close buffer' })
 keymap.set('n', '<leader>bQ', '<cmd>bd!<CR>', { desc = 'force close buffer' })
 keymap.set('n', '<leader>bn', '<cmd>enew<CR>', { desc = 'new buffer' })
-keymap.set('n', '<leader>bo', '<cmd>%bd|e#|bd#<CR>', { desc = 'close other buffers' })
+keymap.set('n', '<leader>bo', function()
+  Snacks.bufdelete.other()
+end, { desc = 'close other buffers' })
 keymap.set('n', '[B', '<cmd>bfirst<CR>', { desc = 'first buffer' })
 keymap.set('n', '[b', '<cmd>bprevious<CR>', { desc = 'previous buffer' })
 keymap.set('n', ']b', '<cmd>bnext<CR>', { desc = 'next buffer' })

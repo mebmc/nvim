@@ -1,7 +1,7 @@
 -- Bootstrap lazy
 local lazypath = vim.fn.stdpath('data') .. '/lazy/lazy.nvim'
-if not vim.loop.fs_stat(lazypath) then
-  vim.fn.system({
+if not vim.uv.fs_stat(lazypath) then
+  local out = vim.fn.system({
     'git',
     'clone',
     '--filter=blob:none',
@@ -9,6 +9,9 @@ if not vim.loop.fs_stat(lazypath) then
     '--branch=stable', -- latest stable release
     lazypath,
   })
+  if vim.v.shell_error ~= 0 then
+    error('cloning lazy.nvim failed:\n' .. out)
+  end
 end
 vim.opt.rtp:prepend(lazypath)
 
