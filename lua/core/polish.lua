@@ -1,11 +1,20 @@
-local function yaml_ft(path, bufnr)
-  -- check if file is in roles, tasks, or handlers folder
-  local path_regex = vim.regex '(tasks\\|roles\\|handlers\\|plays\\|play\\.d)/'
-  if path_regex and path_regex:match_str(path) then
-    return 'yaml.ansible'
-  end
+-- Ansible YAML: a file under an Ansible folder (tasks/ and handlers/ only in a
+-- project with ansible.cfg, since other tools use those names), or a playbook,
+-- whose plays are top-level list items with `hosts:` or `import_playbook:`
+local ansible_dirs = { roles = true, playbooks = true, plays = true, ['play.d'] = true, group_vars = true, host_vars = true }
+local project_dirs = { tasks = true, handlers = true }
 
-  -- return yaml if nothing else
+local function yaml_ft(path, bufnr)
+  for _, dir in ipairs(vim.split(vim.fs.dirname(path), '/', { trimempty = true })) do
+    if ansible_dirs[dir] or (project_dirs[dir] and vim.fs.root(path, 'ansible.cfg')) then
+      return 'yaml.ansible'
+    end
+  end
+  for _, line in ipairs(vim.api.nvim_buf_get_lines(bufnr, 0, 50, false)) do
+    if line:match('^%- hosts:') or line:match('^  hosts:') or line:match('^%- [%w.]*import_playbook:') then
+      return 'yaml.ansible'
+    end
+  end
   return 'yaml'
 end
 

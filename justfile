@@ -39,6 +39,9 @@ check:
   scripts/smoke.sh -q scripts/smoke.sh 3000 'filetype: sh' 'treesitter: bash' 'lsp: bashls'
   scripts/smoke.sh -q tests/fixtures/roles/web/tasks/main.yml 3000 'filetype: yaml.ansible'
   scripts/smoke.sh -q tests/fixtures/deploy.gitlab-ci.yml 0 'filetype: yaml.gitlab'
+  scripts/smoke.sh -q tests/fixtures/site.yml 0 'filetype: yaml.ansible'
+  scripts/smoke.sh -q tests/fixtures/k8s/ingress.yml 0 'filetype: yaml'
+  scripts/smoke.sh -q tests/fixtures/ci/tasks/build.yml 0 'filetype: yaml'
   if (( SECONDS - start > 30 )); then
     echo "FAIL    check took $(( SECONDS - start ))s, over 30s (RULES.md rule 10)" >&2
     exit 1

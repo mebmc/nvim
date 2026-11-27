@@ -1,0 +1,3 @@
+platform: linux
+run:
+  path: make
