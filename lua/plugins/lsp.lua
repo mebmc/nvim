@@ -59,9 +59,13 @@ return {
         'ts_ls',
         'yamlls',
       }
-      -- Mason builds these from source, so only ask for them where the toolchain is
-      for server, toolchain in pairs({ gopls = 'go', gitlab_ci_ls = 'cargo', nil_ls = 'cargo' }) do
-        if vim.fn.executable(toolchain) == 1 then
+      -- Mason builds these from source, so only ask for them where the tools
+      -- they build with are; nil's build also runs nix
+      local needs = { gopls = { 'go' }, gitlab_ci_ls = { 'cargo' }, nil_ls = { 'cargo', 'nix' } }
+      for server, tools in pairs(needs) do
+        if vim.iter(tools):all(function(t)
+          return vim.fn.executable(t) == 1
+        end) then
           table.insert(servers, server)
         end
       end
