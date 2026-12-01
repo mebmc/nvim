@@ -44,9 +44,35 @@ local function apply(name)
   end
 end
 
+-- Mix two 0xRRGGBB colours: t of the way from a to b.
+local function blend(a, b, t)
+  local out = 0
+  for _, shift in ipairs({ 16, 8, 0 }) do
+    local x, y = bit.band(bit.rshift(a, shift), 255), bit.band(bit.rshift(b, shift), 255)
+    out = out + bit.lshift(math.floor(x + (y - x) * t + 0.5), shift)
+  end
+  return out
+end
+
+-- Many schemes give the selection nearly the cursor line's colour (or, in
+-- tinted-nvim's builds, one darker than the background), so a one-line `V`
+-- looked like nothing happened. Tint the cursor line towards the scheme's
+-- Function colour instead, which stays visible against both.
+local function visible_selection()
+  local function get(name)
+    return vim.api.nvim_get_hl(0, { name = name, link = false })
+  end
+  local base = get('CursorLine').bg or get('Normal').bg
+  local accent = get('Function').fg
+  if base and accent then
+    vim.api.nvim_set_hl(0, 'Visual', { bg = blend(base, accent, 0.3) })
+  end
+end
+
 -- Apply the current scheme, then reapply whenever tinty changes it. Watches
 -- the folder, not the file, so a file replaced by rename is still seen.
 local function follow_tinty()
+  vim.api.nvim_create_autocmd('ColorScheme', { callback = visible_selection })
   local applied = read_scheme()
   apply(applied)
 
@@ -108,7 +134,6 @@ return {
           all = {
             ui = {
               bg_gutter = 'none', -- line numbers blend into the editor
-              bg_visual = '#2D4F67', -- selection: clearly visible (1.9:1 vs bg)
               bg_search = '#5C4A1E', -- search: amber, distinct from selection
             },
             syn = {
